@@ -1,5 +1,15 @@
 # Eclipse m2e - Release notes
 
+## 2.12.2
+
+* 📅 Release Date: _expected_ beginning of March 2027
+
+### Maven 3.10 compatibility
+
+M2E 2 is now compatible with Maven 3.10, but does not embedd it (yet).
+By default Maven 3.9.16 is still embedded, but if desired the Maven 3.10 runtime can be installed from the m2e 3 snapshot repository:
+https://download.eclipse.org/technology/m2e/snapshots/3.0.0/
+
 ## 2.12.1
 
 * 📅 Release Date: 02th December 2026
