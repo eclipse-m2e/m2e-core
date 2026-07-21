@@ -32,7 +32,8 @@ import org.eclipse.aether.transfer.TransferListener;
  * the underlying session is immutable, the values are stored locally and returned by the corresponding getter methods.
  * </p>
  */
-class FilterRepositorySystemSession extends org.eclipse.aether.AbstractForwardingRepositorySystemSession {
+class FilterRepositorySystemSession extends org.eclipse.aether.AbstractForwardingRepositorySystemSession
+    implements AutoCloseable {
 
   /**
    * The custom update policy to override the session's default update policy, or {@code null} to use the session's
@@ -168,5 +169,16 @@ class FilterRepositorySystemSession extends org.eclipse.aether.AbstractForwardin
   @Override
   protected RepositorySystemSession getSession() {
     return this.session;
+  }
+
+  @Override
+  public void close() {
+    if(session instanceof AutoCloseable closeableSession) {
+      try (closeableSession) {
+      } catch(Exception ex) {
+        // Not expected: RepositorySystemSession.CloseableSession.close() does not declare any checked exception being thrown
+        throw new IllegalStateException();
+      }
+    }
   }
 }
