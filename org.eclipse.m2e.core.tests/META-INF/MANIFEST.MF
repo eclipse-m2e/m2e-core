@@ -16,7 +16,6 @@ Import-Package: org.junit.jupiter.api;version="[6.0.0,7.0.0)",
  org.junit.jupiter.api.function;version="[6.0.0,7.0.0)",
  org.apache.commons.io,
  org.mockito,
- org.mockito.invocation,
  org.mockito.stubbing
 Eclipse-BundleShape: dir
 Automatic-Module-Name: org.eclipse.m2e.core.tests
