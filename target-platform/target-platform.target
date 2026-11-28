@@ -136,7 +136,7 @@
 				</dependency>
 			</dependencies>
 		</location>
-		<location includeDependencyDepth="none" includeDependencyScopes="compile" label="LemMinX" includeSource="false" missingManifest="error" type="Maven">
+		<location includeDependencyDepth="none" includeDependencyScopes="compile" label="LemMinX" includeSource="true" missingManifest="error" type="Maven">
 			<dependencies>
 				<dependency>
 					<groupId>org.eclipse.lemminx</groupId>
@@ -149,9 +149,33 @@
 			<repositories>
 				<repository>
 					<id>lemminx-releases</id>
-					<url>https://repo.eclipse.org/content/repositories/lemminx-releases/</url>
+					<url>https://repo.eclipse.org/content/repositories/lemminx/</url>
 				</repository>
 			</repositories>
+		</location>
+		<location ignoreExistingMetadata="true" includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" label="LemMinX-Maven" missingManifest="error" type="Maven">
+			<dependencies>
+				<dependency>
+					<groupId>org.eclipse.lemminx</groupId>
+					<artifactId>lemminx-maven</artifactId>
+					<version>0.12.0</version>
+					<type>jar</type>
+				</dependency>
+			</dependencies>
+			<repositories>
+				<repository>
+					<id>lemminx-releases</id>
+					<url>https://repo.eclipse.org/content/repositories/lemminx/</url>
+				</repository>
+			</repositories>
+			<instructions><![CDATA[
+Bundle-Name:           Bundle derived from maven artifact ${mvnGroupId}:${mvnArtifactId}:${mvnVersion}
+version:               ${version_cleanup;${mvnVersion}}
+Bundle-SymbolicName:   org.eclipse.m2e.editor.${mvnArtifactId}
+Bundle-Version:        ${version}
+Export-Package:        *;version="${version}";-noimport:=true;provider=m2e;mandatory:=provider
+Import-Package:        org.osgi.framework
+]]></instructions>
 		</location>
 		<location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" label="Maven-archetype Common" missingManifest="generate" type="Maven">
 			<dependencies>
