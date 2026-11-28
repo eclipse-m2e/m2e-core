@@ -31,7 +31,7 @@
 			<unit id="org.eclipse.wst.xml.core"/>
 		</location>
 		<location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-			<repository location="https://download.eclipse.org/lsp4e/releases/0.30.9"/>
+			<repository location="https://download.eclipse.org/lsp4e/releases/0.31.0"/>
 			<repository location="https://download.eclipse.org/tm4e/releases/0.18.0"/>
 			<repository location="https://download.eclipse.org/wildwebdeveloper/updates/release/1.4.2"/>
 			<unit id="org.eclipse.lsp4e"/>
@@ -141,7 +141,7 @@
 				<dependency>
 					<groupId>org.eclipse.lemminx</groupId>
 					<artifactId>org.eclipse.lemminx</artifactId>
-					<version>0.31.2</version>
+					<version>0.40.0</version>
 					<type>jar</type>
 					<classifier>uber</classifier>
 				</dependency>
