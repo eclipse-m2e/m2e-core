@@ -112,7 +112,6 @@ public class PDEProjectHelper {
 		}
 	}
 
-	@SuppressWarnings("restriction")
 	static void configurePDEFeatureProject(IMavenProjectFacade projectFacade, IProgressMonitor monitor)
 			throws CoreException {
 		IProject project = projectFacade.getProject();

@@ -14,7 +14,8 @@
 package org.eclipse.m2e.editor.pom;
 
 import java.net.MalformedURLException;
-import java.net.URL;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Properties;
 import java.util.function.Consumer;
@@ -163,10 +164,10 @@ public abstract class FormUtils {
         IWorkbenchBrowserSupport browserSupport = PlatformUI.getWorkbench().getBrowserSupport();
         IWebBrowser browser = browserSupport.createBrowser(
             IWorkbenchBrowserSupport.NAVIGATION_BAR | IWorkbenchBrowserSupport.LOCATION_BAR, url, url, url);
-        browser.openURL(new URL(url));
+        browser.openURL(new URI(url).toURL());
       } catch(PartInitException ex) {
         log.error(ex.getMessage(), ex);
-      } catch(MalformedURLException ex) {
+      } catch(MalformedURLException | URISyntaxException ex) {
         log.error("Malformed url " + url, ex); //$NON-NLS-1$
       }
     }

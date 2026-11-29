@@ -15,6 +15,7 @@ package org.eclipse.m2e.core.ui.internal.preferences;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -132,6 +133,9 @@ public class MavenArchetypesPreferencePage extends PreferencePage implements IWo
   public void init(IWorkbench workbench) {
   }
 
+  private static final URI DEFAULT_ARCHETYPE_CATALOG = URI
+      .create("http://maven.apache.org/plugins/maven-archetype-plugin/specification/archetype-catalog.html");
+
   @Override
   protected Control createContents(Composite parent) {
     Composite composite = new Composite(parent, SWT.NONE);
@@ -142,8 +146,7 @@ public class MavenArchetypesPreferencePage extends PreferencePage implements IWo
     addRemoveOrLink.setText(Messages.MavenArchetypesPreferencePage_link);
     addRemoveOrLink.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
       try {
-        URL url = new URL(
-            "http://maven.apache.org/plugins/maven-archetype-plugin/specification/archetype-catalog.html"); //$NON-NLS-1$
+        URL url = DEFAULT_ARCHETYPE_CATALOG.toURL();
         IWebBrowser browser = PlatformUI.getWorkbench().getBrowserSupport().getExternalBrowser();
         browser.openURL(url);
       } catch(MalformedURLException ex) {

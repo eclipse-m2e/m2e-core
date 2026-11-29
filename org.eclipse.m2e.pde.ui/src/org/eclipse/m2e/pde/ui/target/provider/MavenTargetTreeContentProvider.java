@@ -29,7 +29,6 @@ public class MavenTargetTreeContentProvider implements ITreeContentProvider {
 		return getChildren(inputElement);
 	}
 
-	@SuppressWarnings("restriction")
 	@Override
 	public Object[] getChildren(Object parentElement) {
 		if (parentElement instanceof MavenTargetLocation location) {
