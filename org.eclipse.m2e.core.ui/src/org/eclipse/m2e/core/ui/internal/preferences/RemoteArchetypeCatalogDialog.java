@@ -13,7 +13,7 @@
 
 package org.eclipse.m2e.core.ui.internal.preferences;
 
-import java.net.URL;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -287,7 +287,7 @@ public class RemoteArchetypeCatalogDialog extends TitleAreaDialog {
 
   public boolean isWellFormedUrl(String url) {
     try {
-      new URL(url).toURI();
+      new URI(url);
       return true;
     } catch(Exception O_o) {
       //Not good enough
