@@ -13,18 +13,12 @@
 
 package org.eclipse.m2e.internal.discovery;
 
-import java.net.MalformedURLException;
-import java.net.URL;
-
-import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.ImageRegistry;
 import org.eclipse.swt.graphics.Image;
 
 
 public class MavenDiscoveryIcons {
-
-  private static final URL baseURL = Platform.getBundle(DiscoveryActivator.PLUGIN_ID).getEntry("/icons/"); //$NON-NLS-1$
 
   private static ImageRegistry imageRegistry;
 
@@ -33,11 +27,7 @@ public class MavenDiscoveryIcons {
   public static final ImageDescriptor QUICK_FIX_ICON = create("insp_sbook.gif"); //$NON-NLS-1$
 
   private static ImageDescriptor create(String string) {
-    try {
-      return ImageDescriptor.createFromURL(new URL(baseURL, string));
-    } catch(MalformedURLException e) {
-      return ImageDescriptor.getMissingImageDescriptor();
-    }
+    return ImageDescriptor.createFromFile(MavenDiscoveryIcons.class, "/icons/" + string);
   }
 
   public static Image getImage(ImageDescriptor descriptor) {
