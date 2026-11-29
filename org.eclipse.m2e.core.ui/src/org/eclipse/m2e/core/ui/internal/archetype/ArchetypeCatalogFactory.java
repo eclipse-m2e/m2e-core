@@ -226,7 +226,7 @@ public abstract class ArchetypeCatalogFactory {
       String path = getId();
       if(path != null && path.startsWith("bundleentry://")) {
         try {
-          return new URL(path);
+          return new URI(path).toURL();
         } catch(Exception ex) {
           log.error(ex.getMessage(), ex);
         }
@@ -293,7 +293,6 @@ public abstract class ArchetypeCatalogFactory {
         }
       }, null);
 
-      @SuppressWarnings("serial")
       ArchetypeCatalog catalogWrapper = new ArchetypeCatalog() {
         @Override
         public void addArchetype(Archetype archetype) {
