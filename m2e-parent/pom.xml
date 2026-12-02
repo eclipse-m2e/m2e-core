@@ -22,8 +22,8 @@
 	<inceptionYear>2005</inceptionYear>
 
 	<properties>
-		<m2e.version>3.0.0</m2e.version><!-- The overall 'branding' version. Must be in sync with the version of the m2e.sdk Feature -->
-		<previous.release.version>2.12.0</previous.release.version>
+		<m2e.version>3.0.0</m2e.version><!-- The overall 'branding' version. Must be in sync with the version of the m2e.sdk feature! -->
+		<previous.release.version>2.12.1</previous.release.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<tycho.p2.baselineMode>warn</tycho.p2.baselineMode>
 		<scmConnectionRaw>scm:git:https://github.com/eclipse-m2e/m2e-core.git</scmConnectionRaw>

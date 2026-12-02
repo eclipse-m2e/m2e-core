@@ -1,5 +1,11 @@
 # Eclipse m2e - Release notes
 
+## 2.12.1
+
+* 📅 Release Date: 02th December 2026
+
+Various bug-fixes, enhancements, clean-ups and dependency updates.
+
 ## 2.12.0
 
 * 📅 Release Date: 31th August 2026
