@@ -21,14 +21,14 @@
 	</parent>
 
 	<artifactId>org.eclipse.m2e.maven.runtime</artifactId>
-	<version>3.9.1602-SNAPSHOT</version>
+	<version>3.10.200-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
 	<name>M2E Embedded Maven Runtime (includes Incubating components)</name>
 
 	<properties>
 		<!-- maven core version -->
-		<maven-core.version>3.9.16</maven-core.version>
+		<maven-core.version>3.10.2</maven-core.version>
 		<!-- below are m2e-specific addons -->
 		<plexus-build-api.version>1.2.0</plexus-build-api.version>
 		<slf4j.version>2.0.18</slf4j.version>
@@ -36,7 +36,7 @@
 		<jars.directory>target/jars</jars.directory>
 		<outputDirectory.sources>${project.build.directory}/classes-source</outputDirectory.sources>
 		<failIfMacSigningFailed>false</failIfMacSigningFailed>
-		<buildqualifier.format>%Y%m%d-%H%M</buildqualifier.format>
+		<buildqualifier.format>%Y%m%d-%H%M</buildqualifier.format> 
 	</properties>
 	<dependencies>
 		<!-- In general the goal is to replicate the jar files of a standard
@@ -93,7 +93,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.apache.maven.resolver</groupId>
-			<artifactId>maven-resolver-transport-http</artifactId>
+			<artifactId>maven-resolver-transport-apache</artifactId>
 			<exclusions>
 				<exclusion>
 					<groupId>commons-codec</groupId>
@@ -108,10 +108,6 @@
 		<dependency>
 			<groupId>org.apache.maven.wagon</groupId>
 			<artifactId>wagon-file</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.fusesource.jansi</groupId>
-			<artifactId>jansi</artifactId>
 		</dependency>
 		<dependency>
 			<!-- SLF4J-binding only used by a launched Maven-runtime.
@@ -142,13 +138,7 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
-			<version>${slf4j.version}</version><!--$NO-MVN-MAN-VER$-->
 			<scope>provided</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>jcl-over-slf4j</artifactId>
-			<version>${slf4j.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>commons-cli</groupId>
@@ -156,8 +146,8 @@
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
-			<groupId>javax.annotation</groupId>
-			<artifactId>javax.annotation-api</artifactId>
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
@@ -216,8 +206,8 @@
 								org.apache.maven.wagon.*;provider=m2e;mandatory:=provider,\
 								org.eclipse.sisu.*;provider=m2e;mandatory:=provider
 							Import-Package: \
-								org.slf4j;version="[1.7.31,3.0.0)",\
-								org.slf4j.*;version="[1.7.31,3.0.0)",\
+								org.slf4j;version="[2.0,3)",\
+								org.slf4j.*;version="[2.0,3)",\
 								javax.inject;version="[1.0.0,2.0.0)",\
 								javax.annotation;version="[1.2.0,2.0.0)",\
 								org.apache.commons.cli*, \
@@ -242,6 +232,7 @@
 							gitCommitId = ${system;git log -n 1 --pretty=format:%H .}
 							gitRelativePath = ${system;git rev-parse --show-prefix};
 							Eclipse-SourceReferences: ${scmConnectionRaw};path="${gitRelativePath}";commitId=${gitCommitId}
+							Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
 						]]></bnd>
 					</configuration>
 				</plugin>
@@ -352,7 +343,7 @@
 						<configuration>
 							<outputDirectory>${outputDirectory.sources}</outputDirectory>
 							<classifier>sources</classifier>
-							<excludes>**/*.java,**/org/fusesource/jansi/internal/native/**/*.jnilib</excludes>
+							<excludes>**/*.java</excludes>
 							<useSubDirectoryPerArtifact>true</useSubDirectoryPerArtifact>
 						</configuration>
 					</execution>
