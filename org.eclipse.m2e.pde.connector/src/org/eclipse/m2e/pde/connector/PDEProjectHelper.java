@@ -18,6 +18,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
 import org.apache.maven.project.MavenProject;
@@ -50,8 +51,10 @@ import org.eclipse.pde.core.project.IBundleProjectDescription;
 
 public class PDEProjectHelper {
 
-	private static final String PDE_PLUGIN_NATURE = IBundleProjectDescription.PLUGIN_NATURE;
-	private static final String PDE_FEATURE_NATURE = "org.eclipse.pde.FeatureNature";
+	static final IPath MANIFEST_PATH = IPath.fromOSString(JarFile.MANIFEST_NAME);
+	static final IPath FEATURE_XML_PATH = IPath.fromOSString("feature.xml");
+	static final String PDE_PLUGIN_NATURE = IBundleProjectDescription.PLUGIN_NATURE;
+	static final String PDE_FEATURE_NATURE = "org.eclipse.pde.FeatureNature";
 
 	private static AtomicBoolean isListeningForPluginModelChanges = new AtomicBoolean(false);
 
