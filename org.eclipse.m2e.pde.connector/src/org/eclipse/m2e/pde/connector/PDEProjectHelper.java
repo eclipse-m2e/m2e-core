@@ -50,8 +50,10 @@ import org.eclipse.pde.core.project.IBundleProjectDescription;
 
 public class PDEProjectHelper {
 
-	private static final String PDE_PLUGIN_NATURE = IBundleProjectDescription.PLUGIN_NATURE;
-	private static final String PDE_FEATURE_NATURE = "org.eclipse.pde.FeatureNature";
+	static final IPath MANIFEST_PATH = IPath.fromOSString("META-INF/MANIFEST.MF");
+	static final IPath FEATURE_XML_PATH = IPath.fromOSString("feature.xml");
+	static final String PDE_PLUGIN_NATURE = IBundleProjectDescription.PLUGIN_NATURE;
+	static final String PDE_FEATURE_NATURE = "org.eclipse.pde.FeatureNature";
 
 	private static AtomicBoolean isListeningForPluginModelChanges = new AtomicBoolean(false);
 
