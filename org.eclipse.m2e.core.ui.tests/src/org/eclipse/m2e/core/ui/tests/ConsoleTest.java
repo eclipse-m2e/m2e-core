@@ -16,6 +16,7 @@ package org.eclipse.m2e.core.ui.tests;
 
 import static java.util.Map.entry;
 import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 import static org.eclipse.m2e.actions.MavenLaunchConstants.ATTR_COLOR_VALUE_ALWAYS;
 import static org.eclipse.m2e.actions.MavenLaunchConstants.ATTR_COLOR_VALUE_NEVER;
@@ -39,6 +40,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -47,6 +49,8 @@ import java.util.stream.Stream;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IProjectDescription;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.IResourceChangeEvent;
+import org.eclipse.core.resources.IResourceChangeListener;
 import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -54,6 +58,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunch;
 import org.eclipse.debug.core.ILaunchManager;
@@ -82,6 +87,7 @@ import org.eclipse.ui.console.IConsoleListener;
 import org.eclipse.ui.console.IConsoleManager;
 import org.eclipse.ui.console.TextConsole;
 import org.eclipse.ui.internal.console.ConsoleHyperlinkPosition;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -89,6 +95,15 @@ import org.junit.Test;
 public class ConsoleTest extends AbstractMavenProjectTestCase {
 
 	private static Display display;
+
+	// Records which thread deletes or closes a project, to diagnose projects
+	// that disappear while they are being imported (seen on Windows)
+	private static final List<String> projectRemovals = new CopyOnWriteArrayList<>();
+
+	private static final IResourceChangeListener PROJECT_REMOVAL_RECORDER = event -> projectRemovals
+			.add((event.getType() == IResourceChangeEvent.PRE_DELETE ? "Deleted " : "Closed ")
+					+ event.getResource().getName() + " by thread '" + Thread.currentThread().getName() + "'\n"
+					+ stackTrace(Thread.currentThread().getStackTrace()));
 
 	@BeforeClass
 	public static void initialize() throws CoreException {
@@ -104,6 +119,13 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		for (IProject project : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
 			project.delete(true, null);
 		}
+		ResourcesPlugin.getWorkspace().addResourceChangeListener(PROJECT_REMOVAL_RECORDER,
+				IResourceChangeEvent.PRE_DELETE | IResourceChangeEvent.PRE_CLOSE);
+	}
+
+	@AfterClass
+	public static void cleanup() {
+		ResourcesPlugin.getWorkspace().removeResourceChangeListener(PROJECT_REMOVAL_RECORDER);
 	}
 
 	@Test
@@ -235,6 +257,17 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 
 	// --- common utility methods ---
 
+	private static String threadDump() {
+		StringBuilder dump = new StringBuilder();
+		Thread.getAllStackTraces().forEach((thread, stack) -> dump.append('\'').append(thread.getName()).append("' ")
+				.append(thread.getState()).append('\n').append(stackTrace(stack)));
+		return dump.toString();
+	}
+
+	private static String stackTrace(StackTraceElement[] stack) {
+		return Arrays.stream(stack).map(e -> "\tat " + e + "\n").collect(joining());
+	}
+
 	private static void importMavenProjectIntoWorkspace(String projectName) throws Exception {
 		IProject project = ResourcesPlugin.getWorkspace().getRoot().getProject(projectName);
 		if (!project.exists()) { // re-use project if already imported
@@ -246,7 +279,15 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 			ProjectImportConfiguration importConfiguration = new ProjectImportConfiguration();
 
 			IProjectConfigurationManager pcm = MavenPlugin.getProjectConfigurationManager();
-			pcm.importProjects(projectInfos, importConfiguration, null, new NullProgressMonitor());
+			projectRemovals.clear();
+			try {
+				pcm.importProjects(projectInfos, importConfiguration, null, new NullProgressMonitor());
+			} catch (CoreException | RuntimeException e) {
+				throw new AssertionError("Import of " + projectName
+						+ " failed.\nProjects deleted or closed during import:\n" + String.join("\n", projectRemovals)
+						+ "\nJobs:\n" + Arrays.toString(Job.getJobManager().find(null)) + "\nThreads:\n" + threadDump(),
+						e);
+			}
 			// build project to make it available in the ProjectRegistryManager
 			project.refreshLocal(IResource.DEPTH_INFINITE, null);
 			project.build(IncrementalProjectBuilder.FULL_BUILD, null);
