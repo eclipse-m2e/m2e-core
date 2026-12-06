@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -15,7 +15,7 @@ package org.eclipse.m2e.pde.target.tests;
 import java.util.List;
 
 import org.eclipse.pde.core.target.ITargetLocation;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests that the content of a location matches the expectation

@@ -5,6 +5,10 @@ Bundle-SymbolicName: org.eclipse.m2e.pde.target.tests
 Bundle-Version: 3.0.0.qualifier
 Bundle-Vendor: Eclipse.org
 Fragment-Host: org.eclipse.m2e.pde.target;bundle-version="[3.0.0,4.0.0)"
-Require-Bundle: org.junit;bundle-version="4.13.2"
+Import-Package: org.junit.jupiter.api;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.params;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.params.provider;version="[5.14.0,6.0.0)"
 Automatic-Module-Name: org.eclipse.m2e.pde.target.tests
 Bundle-RequiredExecutionEnvironment: JavaSE-17

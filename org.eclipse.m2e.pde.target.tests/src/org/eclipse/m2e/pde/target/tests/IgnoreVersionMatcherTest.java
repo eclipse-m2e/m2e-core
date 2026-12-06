@@ -12,21 +12,21 @@
  ********************************************************************************/
 package org.eclipse.m2e.pde.target.tests;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.aether.util.version.GenericVersionScheme;
 import org.eclipse.aether.version.VersionScheme;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.m2e.pde.target.versions.IgnoreVersionMatcher;
 import org.eclipse.m2e.pde.target.versions.RuleSetMatcher;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class IgnoreVersionMatcherTest {
 	private VersionScheme versionScheme;
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		versionScheme = new GenericVersionScheme();
 	}

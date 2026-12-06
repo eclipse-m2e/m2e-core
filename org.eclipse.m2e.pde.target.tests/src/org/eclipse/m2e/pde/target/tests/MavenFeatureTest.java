@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023, 2023 Hannes Wellmann and others
+ * Copyright (c) 2023, 2026 Hannes Wellmann and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -15,22 +15,21 @@ package org.eclipse.m2e.pde.target.tests;
 import java.util.List;
 
 import org.eclipse.pde.core.target.ITargetLocation;
-import org.junit.Assume;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameter;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Test that the generated features contain the expected content
  */
-@RunWith(Parameterized.class)
+@ParameterizedClass(name = "includeSource={0}")
+@MethodSource("dependencyConfigurations")
 public class MavenFeatureTest extends AbstractMavenTargetTest {
 	@Parameter(0)
 	public Boolean includeSource;
 
-	@Parameters(name = "includeSource={0}")
 	public static List<Boolean> dependencyConfigurations() {
 		return List.of(false, true);
 	}
@@ -131,7 +130,7 @@ public class MavenFeatureTest extends AbstractMavenTargetTest {
 	public void testFeatureArtifact() throws Exception {
 		// TODO: For real feature artifacts, which don't have a source-artifact, a
 		// source feature is not generated (yet).
-		Assume.assumeFalse(includeSource);
+		Assumptions.assumeFalse(includeSource);
 		ITargetLocation target = resolveMavenTarget(String
 				.format(
 				"""
