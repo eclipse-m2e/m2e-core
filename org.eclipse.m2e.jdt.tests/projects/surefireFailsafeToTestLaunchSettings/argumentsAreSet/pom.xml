@@ -22,11 +22,13 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
+					<version>3.6.1</version>
 					<!-- surefireArgs: replacedByArgsSets -->
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-failsafe-plugin</artifactId>
+					<version>3.6.1</version>
 					<!-- failsafeArgs: replacedByArgsSets -->
 					<executions>
 						<execution>
