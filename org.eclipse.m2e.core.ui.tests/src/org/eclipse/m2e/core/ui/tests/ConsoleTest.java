@@ -34,6 +34,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map.Entry;
@@ -192,7 +193,12 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		int i = index < 0 ? positions.length + index : index;
 		ConsoleHyperlinkPosition link = (ConsoleHyperlinkPosition) positions[i];
 
-		assertEquals(expectedLinkText, document.get(link.getOffset(), link.getLength()));
+		List<String> linkTexts = new ArrayList<>();
+		for (Position p : positions) {
+			linkTexts.add(document.get(p.getOffset(), p.getLength()));
+		}
+		assertEquals("Unexpected link text at index " + index + ". All links: " + linkTexts + "\nConsole output:\n"
+				+ display.syncCall(document::get), expectedLinkText, document.get(link.getOffset(), link.getLength()));
 
 		display.syncCall(() -> { // click hyper-link in console
 			link.getHyperLink().linkActivated();
