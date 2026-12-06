@@ -5,8 +5,8 @@
  *******************************************************************************/
 package org.eclipse.m2e.pde.target.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -19,7 +19,7 @@ import org.eclipse.m2e.pde.target.MissingMetadataMode;
 import org.eclipse.m2e.pde.target.shared.DependencyDepth;
 import org.eclipse.pde.core.target.ITargetLocation;
 import org.eclipse.pde.core.target.TargetBundle;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.Constants;
 
 public class IgnoreExistingMetadataTest extends AbstractMavenTargetTest {
@@ -170,8 +170,7 @@ public class IgnoreExistingMetadataTest extends AbstractMavenTargetTest {
 		IStatus[] statusChildren = status.getChildren();
 		assertEquals(1, statusChildren.length);
 		String errorMessage = statusChildren[0].getMessage();
-		assertTrue("Unexpected error message: " + errorMessage,
-				errorMessage.equals("org.slf4j:slf4j-api:jar:2.0.7 cannot be overridden: " + errorReason));
+		assertTrue(errorMessage.equals("org.slf4j:slf4j-api:jar:2.0.7 cannot be overridden: " + errorReason), "Unexpected error message: " + errorMessage);
 	}
 
 	@Test
@@ -227,8 +226,7 @@ public class IgnoreExistingMetadataTest extends AbstractMavenTargetTest {
 		Attributes sourceAttributes = getManifestMainAttributes(sourceBundle.get());
 		assertEquals("custom.slf4j.api.source", sourceAttributes.getValue(Constants.BUNDLE_SYMBOLICNAME));
 		String sourceBundleHeader = sourceAttributes.getValue("Eclipse-SourceBundle");
-		assertTrue("Header Eclipse-SourceBundle has wrong value: " + sourceBundleHeader,
-				sourceBundleHeader.startsWith("custom.slf4j.api;version="));
+		assertTrue(sourceBundleHeader.startsWith("custom.slf4j.api;version="), "Header Eclipse-SourceBundle has wrong value: " + sourceBundleHeader);
 	}
 
 }
