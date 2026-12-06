@@ -12,11 +12,11 @@
  *******************************************************************************/
 package org.eclipse.m2e.pde.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.m2e.pde.target.MavenTargetLocation;
@@ -38,9 +38,9 @@ import org.eclipse.swtbot.swt.finder.waits.DefaultCondition;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotTable;
 import org.eclipse.ui.IWorkbench;
 import org.eclipse.ui.PlatformUI;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Integration tests for {@code MavenTargetDependencyEditor} using SWTBot.
@@ -170,7 +170,7 @@ public class MavenTargetDependencyEditorTest {
 	private IWorkbench workbench;
 	private SWTBot robot;
 	
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		if (Display.getCurrent() != null) {
 			fail("""
@@ -192,7 +192,7 @@ public class MavenTargetDependencyEditorTest {
 		robot = new SWTBot().shell("Maven Artifact Target Entry - Maven Central").bot();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		if (wizardDialog != null) {
 			workbench.getDisplay().syncExec(wizardDialog::close);
@@ -296,8 +296,8 @@ public class MavenTargetDependencyEditorTest {
 		assertEquals(table.cell(19, 3), "");
 		assertEquals(table.cell(19, 4), "jar");
 
-		assertFalse("Expected \"Update\" button to be disabled", robot.button("Update").isEnabled());
-		assertFalse("Expected \"Finish\" button to be disabled", robot.button("Finish").isEnabled());
+		assertFalse(robot.button("Update").isEnabled(), "Expected \"Update\" button to be disabled");
+		assertFalse(robot.button("Finish").isEnabled(), "Expected \"Finish\" button to be disabled");
 		editCell(table, 19, 0, "org.apache.commons");
 		editCell(table, 19, 1, "commons-lang3");
 		editCell(table, 19, 2, "3.12.0");
@@ -311,8 +311,8 @@ public class MavenTargetDependencyEditorTest {
 		assertEquals(table.cell(19, 3), "");
 		assertEquals(table.cell(19, 4), "jar");
 
-		assertTrue("Expected \"Update\" button to be enabled", robot.button("Update").isEnabled());
-		assertTrue("Expected \"Finished\" button to be enabled", robot.button("Finish").isEnabled());
+		assertTrue(robot.button("Update").isEnabled(), "Expected \"Update\" button to be enabled");
+		assertTrue(robot.button("Finish").isEnabled(), "Expected \"Finished\" button to be enabled");
 	}
 
 	/**
