@@ -2,3 +2,4 @@
 Update build-qualifier because maven-runtime update
 Update build-qualifier due to removal (and instead reference) of ASM from maven-runtime
 Update build-qualifier because of the archetype-common wrapper update (ICU4J optional)
+Update build-qualifier because of the bnd-maven-plugin and sisu-maven-plugin update in maven-runtime

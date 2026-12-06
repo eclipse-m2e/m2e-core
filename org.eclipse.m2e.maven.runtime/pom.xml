@@ -190,7 +190,7 @@
 				<plugin>
 					<groupId>biz.aQute.bnd</groupId>
 					<artifactId>bnd-maven-plugin</artifactId>
-					<version>7.4.0</version>
+					<version>7.5.0</version>
 					<extensions>true</extensions>
 					<configuration>
 						<bnd><![CDATA[
@@ -283,7 +283,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>animal-sniffer-maven-plugin</artifactId>
-				<version>1.29</version>
+				<version>1.29.2</version>
 				<executions>
 					<execution>
 						<goals>
@@ -373,7 +373,7 @@
 			<plugin>
 				<groupId>org.eclipse.sisu</groupId>
 				<artifactId>sisu-maven-plugin</artifactId>
-				<version>1.1.1</version>
+				<version>1.1.2</version>
 				<executions>
 					<execution>
 						<?m2e execute onIncremental?>
