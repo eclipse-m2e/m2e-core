@@ -337,6 +337,14 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 
 	private static final int BUILD_TIMEOUT_SECONDS = 120;
 
+	/**
+	 * The launched build uses the embedded Maven 3.9, which doesn't recognize the
+	 * repository IDs a Maven 3.10 build records in {@code _remote.repositories}
+	 * and would download every cached artifact again. Using a tracking file nobody
+	 * has written yet makes it use the cached artifacts as they are.
+	 */
+	private static final String TRACKING_FILENAME_PROPERTY = "aether.enhancedLocalRepository.trackingFilename=_m2e-console-test.repositories";
+
 	@SafeVarargs
 	private static IDocument runMavenBuild(String pomDir, String mode, int attrColorValue,
 			Entry<String, String>... properties) throws Exception {
@@ -354,7 +362,8 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		// significant lines
 		wc.setAttribute(MavenLaunchConstants.ATTR_COLOR, attrColorValue);
 		wc.setAttribute(MavenLaunchConstants.ATTR_PROPERTIES,
-				Arrays.stream(properties).map(e -> e.getKey() + "=" + e.getValue()).collect(toList()));
+				Stream.concat(Stream.of(TRACKING_FILENAME_PROPERTY),
+						Arrays.stream(properties).map(e -> e.getKey() + "=" + e.getValue())).collect(toList()));
 		wc.launch(mode, new NullProgressMonitor());
 
 		IConsole mavenConsole = consoleAfterStartSupplier.get(30, TimeUnit.SECONDS);
