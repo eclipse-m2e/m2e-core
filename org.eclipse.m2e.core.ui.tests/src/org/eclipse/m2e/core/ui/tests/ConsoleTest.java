@@ -345,6 +345,15 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 	 */
 	private static final String TRACKING_FILENAME_PROPERTY = "aether.enhancedLocalRepository.trackingFilename=_m2e-console-test.repositories";
 
+	/**
+	 * Artifacts the outer build doesn't use (for example the JUnit Platform
+	 * launcher) still have to be downloaded. Parallel downloads from the CI mirror
+	 * intermittently fail with TLS session resumption errors ("No PSK available.
+	 * Unable to resume.", "peer not authenticated"), which Maven doesn't retry, so
+	 * download one artifact at a time.
+	 */
+	private static final String SERIAL_DOWNLOADS_PROPERTY = "aether.connector.basic.threads=1";
+
 	@SafeVarargs
 	private static IDocument runMavenBuild(String pomDir, String mode, int attrColorValue,
 			Entry<String, String>... properties) throws Exception {
@@ -362,7 +371,7 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		// significant lines
 		wc.setAttribute(MavenLaunchConstants.ATTR_COLOR, attrColorValue);
 		wc.setAttribute(MavenLaunchConstants.ATTR_PROPERTIES,
-				Stream.concat(Stream.of(TRACKING_FILENAME_PROPERTY),
+				Stream.concat(Stream.of(TRACKING_FILENAME_PROPERTY, SERIAL_DOWNLOADS_PROPERTY),
 						Arrays.stream(properties).map(e -> e.getKey() + "=" + e.getValue())).collect(toList()));
 		wc.launch(mode, new NullProgressMonitor());
 
