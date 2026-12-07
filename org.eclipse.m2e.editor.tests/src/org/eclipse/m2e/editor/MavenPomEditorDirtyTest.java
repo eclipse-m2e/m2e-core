@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010 Sonatype, Inc.
+ * Copyright (c) 2010, 2026 Sonatype, Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -13,13 +13,13 @@
 
 package org.eclipse.m2e.editor;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
@@ -32,13 +32,13 @@ import org.eclipse.ui.part.FileEditorInput;
 
 import org.eclipse.m2e.core.project.ResolverConfiguration;
 import org.eclipse.m2e.core.ui.internal.actions.OpenPomAction;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 
 
 /**
  * @author atanasenko
  */
-public class MavenPomEditorDirtyTest extends AbstractMavenProjectTestCase {
+public class MavenPomEditorDirtyTest extends AbstractMavenProjectJupiterTestCase {
 
   @Test
   public void test358656_dirtyStateAfterFSModification() throws Exception {
@@ -55,7 +55,7 @@ public class MavenPomEditorDirtyTest extends AbstractMavenProjectTestCase {
     IEditorPart dummyEditor = OpenPomAction.openEditor(new FileEditorInput(dummy), dummy.getName());
 
     IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
-    assertSame("PomEditor active", dummyEditor, page.getActiveEditor());
+    assertSame(dummyEditor, page.getActiveEditor(), "PomEditor active");
 
     File pomFile = pom.getLocation().toFile();
     assertTrue(pomFile.exists()); // make sure we get the right one
@@ -67,7 +67,7 @@ public class MavenPomEditorDirtyTest extends AbstractMavenProjectTestCase {
 
     project.refreshLocal(IResource.DEPTH_INFINITE, new NullProgressMonitor());
 
-    assertFalse("Dirty editor", pomEditor.isDirty());
+    assertFalse(pomEditor.isDirty(), "Dirty editor");
 
   }
 
