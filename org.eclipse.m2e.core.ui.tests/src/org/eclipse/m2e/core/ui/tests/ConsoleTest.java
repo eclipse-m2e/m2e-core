@@ -23,9 +23,9 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
@@ -69,7 +69,7 @@ import org.eclipse.m2e.core.project.IProjectConfigurationManager;
 import org.eclipse.m2e.core.project.MavenProjectInfo;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
 import org.eclipse.m2e.editor.pom.MavenPomEditor;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.pde.internal.ui.editor.plugin.ManifestEditor;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPart;
@@ -81,15 +81,15 @@ import org.eclipse.ui.console.IConsoleListener;
 import org.eclipse.ui.console.IConsoleManager;
 import org.eclipse.ui.console.TextConsole;
 import org.eclipse.ui.internal.console.ConsoleHyperlinkPosition;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class ConsoleTest extends AbstractMavenProjectTestCase {
+public class ConsoleTest extends AbstractMavenProjectJupiterTestCase {
 
 	private static Display display;
 
-	@BeforeClass
+	@BeforeAll
 	public static void initialize() throws CoreException {
 		display = PlatformUI.getWorkbench().getDisplay();
 		if (display.getThread() == Thread.currentThread()) {
@@ -114,10 +114,8 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 
 		String consoleText = display.syncCall(document::get); // final document content could have changed
 
-		assertTrue("Expecting BUILD SUCCESS in console output but got:\n" + consoleText,
-				lines(consoleText).anyMatch(l -> l.equals("[INFO] BUILD SUCCESS")));
-		assertTrue("Expecting no 'multiple SLF4J bindings'-Warning in console output but got:\n" + consoleText,
-				lines(consoleText).noneMatch(l -> l.contains("SLF4J: Class path contains multiple SLF4J bindings")));
+		assertTrue(lines(consoleText).anyMatch(l -> l.equals("[INFO] BUILD SUCCESS")), "Expecting BUILD SUCCESS in console output but got:\n" + consoleText);
+		assertTrue(lines(consoleText).noneMatch(l -> l.contains("SLF4J: Class path contains multiple SLF4J bindings")), "Expecting no 'multiple SLF4J bindings'-Warning in console output but got:\n" + consoleText);
 	}
 
 	private static final String MAVEN_PROJECT = "simple.projectWithJUnit-5_Test";
@@ -200,7 +198,7 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		});
 		IWorkbenchPart activePart = display.syncCall( // get activePart in subsequent display.syncCall to await updates
 				() -> PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().getActivePart());
-		assertEquals("Expected window part has not been opened", expectedEditorTitle, activePart.getTitle());
+		assertEquals(expectedEditorTitle, activePart.getTitle(), "Expected window part has not been opened");
 		assertThat("Expected window part has not been opened", activePart, is(instanceOf((Class<?>) expectedPartType)));
 	}
 
@@ -223,8 +221,8 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		while (!debugLaunch.isTerminated() && System.currentTimeMillis() - startTime < 10000) {
 			Thread.onSpinWait();
 		}
-		assertTrue("Debug launch " + debugLaunch.getLaunchConfiguration().getName()
-				+ " is not terminated yet after waiting for 10 seconds", debugLaunch.isTerminated());
+		assertTrue(debugLaunch.isTerminated(), "Debug launch " + debugLaunch.getLaunchConfiguration().getName()
+				+ " is not terminated yet after waiting for 10 seconds");
 	}
 
 	// --- common utility methods ---
