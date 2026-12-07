@@ -13,18 +13,18 @@
 
 package org.eclipse.m2e.core.ui.internal.markers;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.jface.text.Document;
 import org.eclipse.jface.text.IDocument;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.DependencyManagement;
@@ -402,7 +402,7 @@ public class PomHintsTest {
 
 	private static void assertRegion(String pom, String element, int from, PomHints.Hint hint) {
 		int start = pom.indexOf(element, from);
-		assertTrue(element, start >= 0);
+		assertTrue(start >= 0, element);
 		assertEquals(element, pom.substring(hint.start(), hint.end()));
 		assertEquals(start, hint.start());
 	}
