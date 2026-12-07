@@ -11,6 +11,7 @@ package org.eclipse.m2e.editor.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,7 +112,7 @@ public class M2EEditorTest extends AbstractMavenProjectJupiterTestCase {
 		IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 		assertEquals(0, page.getEditorReferences().length);
 		IEditorPart editor = IDE.openEditor(page, project.getFile("pom.xml"));
-		assertTrue(editor instanceof MavenPomEditor);
+		assertInstanceOf(MavenPomEditor.class, editor);
 		assertEquals(1, page.getEditorReferences().length);
 		project.getFile("pom.xml").delete(true, null);
 		assertTrue(DisplayHelper.waitForCondition(Display.getDefault(), 5000,

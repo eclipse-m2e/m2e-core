@@ -14,6 +14,7 @@ package org.eclipse.m2e.pde.target.shared.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -109,7 +110,7 @@ public class MavenBundleWrapperTest {
 
     assertEquals(result1.getAbsolutePath(), result2.getAbsolutePath());
     // The file should be regenerated (different size due to different content)
-    assertTrue(result2.length() != firstSize, "Regenerated bundle should have different size");
+    assertNotEquals(firstSize, result2.length(), "Regenerated bundle should have different size");
   }
 
   @Test
@@ -126,7 +127,7 @@ public class MavenBundleWrapperTest {
     File result2 = MavenBundleWrapper.getEclipseSourceBundle(sourceFile, manifest2, "com.other.bundle", "2.0.0");
 
     // Should be different files
-    assertFalse(result1.getAbsolutePath().equals(result2.getAbsolutePath()), "Different BSN/version should produce different cache files");
+    assertNotEquals(result1.getAbsolutePath(), result2.getAbsolutePath(), "Different BSN/version should produce different cache files");
     assertEquals("com.example.bundle.source_1.0.0.jar", result1.getName());
     assertEquals("com.other.bundle.source_2.0.0.jar", result2.getName());
 

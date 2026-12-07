@@ -138,14 +138,14 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		waitForJobsToComplete();
 
 		ILaunchConfiguration[] updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		mergePomAndPluginConfigIntoProject(project, pomFile, surefireConf, failsafeConf);
 		updateProject(project);
 		waitForJobsToComplete();
 
 		updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		ILaunchConfiguration config = updatedConfigurations[0];
 
@@ -159,7 +159,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 				(Map<String, String>) null);
 
 		assertNotNull(envVars);
-		assertTrue(envVars.size() == 1);
+		assertEquals(1, envVars.size());
 		assertTrue(envVars.containsKey("surefireEnvironmentVariables1"));
 		assertEquals("surefireEnvironmentVariables1Value", envVars.get("surefireEnvironmentVariables1"));
 
@@ -173,7 +173,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		assertThat(argLine, Matchers.containsString("-DsurefirePropWithLF=\"has\nLF\""));
 
 		// check systemPropertyVariables with null value aren't set
-		assertTrue(!argLine.contains("-DsurefireEmptyProp="));
+		assertFalse(argLine.contains("-DsurefireEmptyProp="));
 
 	}
 
@@ -199,13 +199,13 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		waitForJobsToComplete();
 
 		ILaunchConfiguration[] updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		mergePomAndPluginConfigIntoProject(project, pomFile, surefireConf, failsafeConf);
 		updateProject(project);
 
 		updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		ILaunchConfiguration config = updatedConfigurations[0];
 
@@ -219,7 +219,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 				(Map<String, String>) null);
 
 		assertNotNull(envVars);
-		assertTrue(envVars.size() == 1);
+		assertEquals(1, envVars.size());
 		assertTrue(envVars.containsKey("failsafeEnvironmentVariables1"));
 		assertEquals("failsafeEnvironmentVariables1Value", envVars.get("failsafeEnvironmentVariables1"));
 
@@ -227,7 +227,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		assertTrue(argLine.contains("-DfailsafeProp1=failsafeProp1Value"));
 
 		// check systemPropertyVariables with null value aren't set
-		assertTrue(!argLine.contains("-DfailsafeEmptyProp="));
+		assertFalse(argLine.contains("-DfailsafeEmptyProp="));
 
 		// check systemPropertyVariables with white space in values have values quoted
 		assertThat(argLine, Matchers.containsString("-DfailsafePropWithSpaces=\"failsafe Prop With Spaces\""));
@@ -258,7 +258,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		createDefaultTest(project, type, "src/test/java/test/SomeTest.java");
 
 		ILaunchConfiguration[] updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		ILaunchConfiguration config = updatedConfigurations[0];
 
@@ -272,7 +272,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 				(Map<String, String>) null);
 
 		assertNotNull(envVars);
-		assertTrue(envVars.size() == 1);
+		assertEquals(1, envVars.size());
 		assertTrue(envVars.containsKey("surefireEnvironmentVariables1"));
 		assertEquals("surefireEnvironmentVariables1Value", envVars.get("surefireEnvironmentVariables1"));
 
@@ -308,7 +308,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		createDefaultTest(project, type, "src/test/java/test/SomeTestIT.java");
 
 		ILaunchConfiguration[] updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		ILaunchConfiguration config = updatedConfigurations[0];
 
@@ -322,7 +322,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 				(Map<String, String>) null);
 
 		assertNotNull(envVars);
-		assertTrue(envVars.size() == 1);
+		assertEquals(1, envVars.size());
 		assertTrue(envVars.containsKey("failsafeEnvironmentVariables1"));
 		assertEquals("failsafeEnvironmentVariables1Value", envVars.get("failsafeEnvironmentVariables1"));
 
@@ -355,7 +355,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJ
 		waitForJobsToComplete();
 
 		ILaunchConfiguration[] updatedConfigurations = LAUNCH_MANAGER.getLaunchConfigurations(type);
-		assertTrue(updatedConfigurations.length == 1);
+		assertEquals(1, updatedConfigurations.length);
 
 		ILaunchConfiguration config = updatedConfigurations[0];
 		String argLine = config.getAttribute(IJavaLaunchConfigurationConstants.ATTR_VM_ARGUMENTS, "");

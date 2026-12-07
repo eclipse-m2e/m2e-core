@@ -6,6 +6,7 @@
 package org.eclipse.m2e.pde.target.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -170,7 +171,7 @@ public class IgnoreExistingMetadataTest extends AbstractMavenTargetTest {
 		IStatus[] statusChildren = status.getChildren();
 		assertEquals(1, statusChildren.length);
 		String errorMessage = statusChildren[0].getMessage();
-		assertTrue(errorMessage.equals("org.slf4j:slf4j-api:jar:2.0.7 cannot be overridden: " + errorReason), "Unexpected error message: " + errorMessage);
+		assertEquals("org.slf4j:slf4j-api:jar:2.0.7 cannot be overridden: " + errorReason, errorMessage);
 	}
 
 	@Test
@@ -199,7 +200,7 @@ public class IgnoreExistingMetadataTest extends AbstractMavenTargetTest {
 		assertEquals(1, statusChildren.length);
 
 		Throwable exception = statusChildren[0].getException();
-		assertTrue(exception instanceof CoreException);
+		assertInstanceOf(CoreException.class, exception);
 		assertTrue(exception.getMessage().contains("Error reading manifest"));
 	}
 

@@ -13,6 +13,7 @@ package org.eclipse.m2e.apt.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -45,7 +46,7 @@ public class ProjectUtilsTest {
 		assertNotNull(result);
 		assertEquals(3, result.size(), result.toString());
 		assertEquals("bar", result.get("foo"));
-		assertEquals(null, result.get("bracadabra"));
+		assertNull(result.get("bracadabra"));
 		assertTrue(result.containsKey("bracadabra"));
 		assertEquals("space and&#9;tab", result.get("key"));
 	}
