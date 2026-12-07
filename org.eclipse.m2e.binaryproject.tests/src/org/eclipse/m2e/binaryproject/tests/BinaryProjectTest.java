@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012 Igor Fedorenko
+ * Copyright (c) 2012, 2026 Igor Fedorenko
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -12,10 +12,10 @@
  *******************************************************************************/
 package org.eclipse.m2e.binaryproject.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -31,12 +31,12 @@ import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.jdt.internal.BuildPathManager;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.m2e.tests.common.ClasspathHelpers;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"restriction"})
-public class BinaryProjectTest extends AbstractMavenProjectTestCase {
+public class BinaryProjectTest extends AbstractMavenProjectJupiterTestCase {
   IProgressMonitor monitor = new NullProgressMonitor();
 
   @Test

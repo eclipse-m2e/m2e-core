@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2023 Red Hat Inc. and others.
+ * Copyright (c) 2020, 2026 Red Hat Inc. and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -10,7 +10,7 @@
  *******************************************************************************/
 package org.eclipse.m2e.editor.lemminx.tests;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,7 +31,7 @@ import org.eclipse.lsp4e.operations.completion.LSContentAssistProcessor;
 import org.eclipse.m2e.core.internal.preferences.MavenPreferenceConstants;
 import org.eclipse.m2e.core.ui.internal.M2EUIPluginActivator;
 import org.eclipse.m2e.editor.pom.MavenPomEditor;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
@@ -40,13 +40,13 @@ import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.eclipse.ui.texteditor.ITextEditorActionConstants;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class EditorTest extends AbstractMavenProjectTestCase {
+public class EditorTest extends AbstractMavenProjectJupiterTestCase {
 
 	private static final String GENERIC_EDITOR = "org.eclipse.ui.genericeditor.GenericEditor";
 
@@ -55,12 +55,12 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 	private IWorkbenchPage page;
 	private IProject project;
 
-	@Before
+	@BeforeEach
 	public void setPage() {
 		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 	}
 
-	@After
+	@AfterEach
 	public void closeAndDeleteAll() throws CoreException {
 		page.closeAllEditors(false);
 		if (project != null) {
@@ -75,7 +75,7 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 
 		ITextEditor editorPart = (ITextEditor) IDE.openEditor(page, pomFile, GENERIC_EDITOR);
 		Display display = page.getWorkbenchWindow().getShell().getDisplay();
-		assertTrue("Missing diagnostic report", DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
+		assertTrue(DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
 			try {
 				project.build(IncrementalProjectBuilder.INCREMENTAL_BUILD, monitor);
 				return Arrays.stream(pomFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_INFINITE))
@@ -84,7 +84,7 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 			} catch (CoreException e) {
 				return false;
 			}
-		}));
+		}), "Missing diagnostic report");
 		int offset = editorPart.getDocumentProvider().getDocument(editorPart.getEditorInput()).get()
 				.indexOf("</scope>");
 		editorPart.getSelectionProvider().setSelection(new TextSelection(offset, 0));
@@ -92,8 +92,8 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 		LSContentAssistProcessor contentAssistProcessor = new LSContentAssistProcessor();
 		ICompletionProposal[] proposals = contentAssistProcessor
 				.computeCompletionProposals(getSourceViewer(editorPart), offset);
-		assertTrue("Missing completion proposals",
-				Arrays.stream(proposals).map(ICompletionProposal::getDisplayString).anyMatch("compile"::equals));
+		assertTrue(Arrays.stream(proposals).map(ICompletionProposal::getDisplayString).anyMatch("compile"::equals),
+				"Missing completion proposals");
 	}
 
 	@Test
@@ -105,8 +105,8 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 		IFile pomFile = project.getFile("pom.xml");
 
 		MavenPomEditor editor = (MavenPomEditor) IDE.openEditor(page, pomFile, MavenPomEditor.EDITOR_ID);
-		Assert.assertNotNull(editor.getSourcePage());
-		Assert.assertEquals(editor.getSourcePage(), editor.getActiveEditor());
+		Assertions.assertNotNull(editor.getSourcePage());
+		Assertions.assertEquals(editor.getSourcePage(), editor.getActiveEditor());
 	}
 
 	@Test
@@ -116,7 +116,7 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 		IFile pomFile = child.getFile("pom.xml");
 		IDE.openEditor(page, pomFile, GENERIC_EDITOR);
 		Display display = page.getWorkbenchWindow().getShell().getDisplay();
-		assertTrue("Expected marker not published", DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
+		assertTrue(DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
 			try {
 				// other diagnostics, e.g. about the schema, can be reported too and before it
 				return Arrays.stream(pomFile.findMarkers("org.eclipse.lsp4e.diagnostic", false, IResource.DEPTH_ZERO))
@@ -124,7 +124,7 @@ public class EditorTest extends AbstractMavenProjectTestCase {
 			} catch (CoreException e) {
 				return false;
 			}
-		}));
+		}), "Expected marker not published");
 	}
 
 	private IProject createMavenProject(String projectName, String pomFileName) throws CoreException, IOException {
