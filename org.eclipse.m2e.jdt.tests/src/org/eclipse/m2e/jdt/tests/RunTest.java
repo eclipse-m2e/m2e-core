@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Red Hat Inc.
+ * Copyright (c) 2021, 2026 Red Hat Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -9,8 +9,8 @@
  *******************************************************************************/
 package org.eclipse.m2e.jdt.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,10 +29,10 @@ import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.model.IProcess;
 import org.eclipse.debug.ui.IDebugUIConstants;
 import org.eclipse.jdt.launching.IJavaLaunchConfigurationConstants;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Test;
 
-public class RunTest extends AbstractMavenProjectTestCase {
+public class RunTest extends AbstractMavenProjectJupiterTestCase {
 
 	@Test
 	public void testRunTwice() throws Exception {
@@ -74,6 +74,6 @@ public class RunTest extends AbstractMavenProjectTestCase {
 		Job launch1 = Job.create("launch1", assertSuccessfulRun);
 		launch1.schedule();
 		launch1.join();
-		assertTrue(launch1.getResult().toString(), launch1.getResult().isOK());
+		assertTrue(launch1.getResult().isOK(), launch1.getResult().toString());
 	}
 }

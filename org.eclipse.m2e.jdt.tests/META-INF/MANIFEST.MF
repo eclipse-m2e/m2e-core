@@ -7,7 +7,6 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.jdt.core,
  org.eclipse.ui.ide,
  org.eclipse.core.resources,
- org.junit,
  org.eclipse.m2e.tests.common,
  org.eclipse.m2e.core,
  org.eclipse.m2e.core.ui,
@@ -17,7 +16,10 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.ui.tests.harness,
  org.eclipse.ui,
  org.eclipse.debug.ui;bundle-version="3.18.600"
-Import-Package: 
+Import-Package: org.hamcrest;version="[2.2.0,4.0.0)",
+ org.junit.jupiter.api;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.params;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.params.provider;version="[5.14.0,6.0.0)",
  org.mockito,
  org.mockito.stubbing
 Bundle-RequiredExecutionEnvironment: JavaSE-21
