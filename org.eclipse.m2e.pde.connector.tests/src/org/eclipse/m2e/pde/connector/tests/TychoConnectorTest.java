@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2022 Hannes Wellmann and others
+ * Copyright (c) 2022, 2026 Hannes Wellmann and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -13,10 +13,10 @@
 
 package org.eclipse.m2e.pde.connector.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,19 +46,19 @@ import org.eclipse.jdt.core.IJavaProject;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.m2e.tests.common.WorkspaceHelpers;
 import org.eclipse.pde.core.plugin.IPluginModelBase;
 import org.eclipse.pde.core.plugin.PluginRegistry;
 import org.eclipse.pde.core.project.IBundleProjectDescription;
 import org.eclipse.pde.internal.core.natures.FeatureProject;
 import org.eclipse.pde.internal.core.natures.PluginProject;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class TychoConnectorTest extends AbstractMavenProjectTestCase {
+public class TychoConnectorTest extends AbstractMavenProjectJupiterTestCase {
 
 	static final Set<String> PLUGIN_NATURES = Set.of(IBundleProjectDescription.PLUGIN_NATURE, JavaCore.NATURE_ID, IMavenConstants.NATURE_ID);
 	static final Set<String> PLUGIN_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID, PluginProject.SCHEMA_BUILDER_ID,
@@ -81,7 +81,7 @@ public class TychoConnectorTest extends AbstractMavenProjectTestCase {
 	}
 
 	@Test
-	@Ignore("This test currently only fails on the Jenkins CI")
+	@Disabled("This test currently only fails on the Jenkins CI")
 	public void importPomlessTychoPlugin() throws IOException, CoreException {
 		// TODO why .polyglot.META-INF ? Actually this should work without and m2e
 		// generates the file automatically!
@@ -170,12 +170,12 @@ public class TychoConnectorTest extends AbstractMavenProjectTestCase {
 		WorkspaceHelpers.assertNoErrors(project);
 		List<IMarker> markers = WorkspaceHelpers.findWarningMarkers(project);
 		markers.removeIf(ignoredWarnings);
-		Assert.assertEquals("Unexpected warning markers " + WorkspaceHelpers.toString(markers), 0, markers.size());
+		Assertions.assertEquals(0, markers.size(), "Unexpected warning markers " + WorkspaceHelpers.toString(markers));
 	}
 
 	static void assertPluginProjectExists(IProject project, String expectedBSN) {
 		IPluginModelBase model = PluginRegistry.findModel(project);
-		assertNotNull("No Plug-in exists with id: " + expectedBSN, model);
+		assertNotNull(model, "No Plug-in exists with id: " + expectedBSN);
 		assertEquals(expectedBSN, model.getPluginBase().getId());
 	}
 

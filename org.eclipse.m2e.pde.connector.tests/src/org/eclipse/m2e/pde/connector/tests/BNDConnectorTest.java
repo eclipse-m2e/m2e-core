@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2022 Hannes Wellmann and others
+ * Copyright (c) 2022, 2026 Hannes Wellmann and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -16,7 +16,7 @@ package org.eclipse.m2e.pde.connector.tests;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.PLUGIN_NATURES;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertErrorFreeProjectWithBuildersAndNatures;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertPluginProjectExists;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
@@ -28,11 +28,11 @@ import org.eclipse.core.runtime.IPath;
 import org.eclipse.jdt.core.IClasspathEntry;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.IMavenConstants;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class BNDConnectorTest extends AbstractMavenProjectTestCase {
+public class BNDConnectorTest extends AbstractMavenProjectJupiterTestCase {
 
 	@Test
 	public void importBNDProject() throws Exception {
@@ -47,7 +47,7 @@ public class BNDConnectorTest extends AbstractMavenProjectTestCase {
 		List<IClasspathEntry> javaxLibEntries = Arrays.stream(JavaCore.create(project).getRawClasspath())
 				.filter(e -> e.getEntryKind() == IClasspathEntry.CPE_LIBRARY)
 				.filter(e -> e.getPath().equals(expectedJavaxLibPath)).toList();
-		assertEquals("Embedded javax.inject library classpath entry is missing", 1, javaxLibEntries.size());
+		assertEquals(1, javaxLibEntries.size(), "Embedded javax.inject library classpath entry is missing");
 	}
 
 }
