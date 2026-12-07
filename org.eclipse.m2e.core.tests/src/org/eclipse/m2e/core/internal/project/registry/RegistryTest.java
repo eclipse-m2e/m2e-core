@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019 Red Hat Inc.
+ * Copyright (c) 2019, 2026 Red Hat Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -13,8 +13,8 @@
 
 package org.eclipse.m2e.core.internal.project.registry;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -37,13 +37,13 @@ import org.eclipse.m2e.core.internal.embedder.MavenImpl;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.project.MavenUpdateRequest;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 
-public class RegistryTest extends AbstractMavenProjectTestCase {
+public class RegistryTest extends AbstractMavenProjectJupiterTestCase {
 
   @Test
   public void testDeletedFacadeIsRemoved() throws IOException, CoreException, InterruptedException {
@@ -51,14 +51,14 @@ public class RegistryTest extends AbstractMavenProjectTestCase {
     waitForJobsToComplete(monitor);
     IMavenProjectFacade facade = MavenPluginActivator.getDefault().getMavenProjectManagerImpl().create(project,
         monitor);
-    Assert.assertNotNull(facade);
+    Assertions.assertNotNull(facade);
     project.delete(true, monitor);
     waitForJobsToComplete(new NullProgressMonitor());
-    Assert.assertTrue(facade.isStale());
+    Assertions.assertTrue(facade.isStale());
     project = createExisting(getClass().getSimpleName(), "resources/projects/emptyPom", true);
     waitForJobsToComplete(monitor);
     facade = MavenPluginActivator.getDefault().getMavenProjectManagerImpl().create(project, monitor);
-    Assert.assertNull(facade);
+    Assertions.assertNull(facade);
   }
 
   @Test
@@ -87,10 +87,10 @@ public class RegistryTest extends AbstractMavenProjectTestCase {
       registryManager.refresh(state, pomFiles, aMonitor);
       return null;
     }, monitor);
-    Assert.assertNotEquals(Collections.emptyMap(), state.requiredCapabilities);
+    Assertions.assertNotEquals(Collections.emptyMap(), state.requiredCapabilities);
   }
 
-  @Ignore(value = "This test doesn't manage to reproduce Bug 547172 while similar manual steps do lead to an error")
+  @Disabled("This test doesn't manage to reproduce Bug 547172 while similar manual steps do lead to an error")
   @Test
   public void testInvalidParent() throws IOException, CoreException, InterruptedException {
     IProject childProject = importProject("invalidParent", "resources/projects/invalidParent/child/", new ProjectImportConfiguration());

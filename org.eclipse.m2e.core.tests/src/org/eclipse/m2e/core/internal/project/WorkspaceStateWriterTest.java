@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Red Hat Inc.
+ * Copyright (c) 2022, 2026 Red Hat Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -13,18 +13,18 @@
 
 package org.eclipse.m2e.core.internal.project;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.internal.project.registry.MavenProjectManager;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Test;
 
 
-public class WorkspaceStateWriterTest extends AbstractMavenProjectTestCase {
+public class WorkspaceStateWriterTest extends AbstractMavenProjectJupiterTestCase {
 
   @Test
   public void checkThatWorkspaceStateFileIsCreated() throws IOException, CoreException, InterruptedException {
