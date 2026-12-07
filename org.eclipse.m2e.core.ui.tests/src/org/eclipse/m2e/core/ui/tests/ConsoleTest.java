@@ -290,6 +290,33 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 
 	private static final int BUILD_TIMEOUT_SECONDS = 120;
 
+	/**
+	 * The launched build uses the embedded Maven 3.9, which doesn't recognize the
+	 * repository IDs a Maven 3.10 build records in {@code _remote.repositories}
+	 * and would download every cached artifact again. Using a tracking file nobody
+	 * has written yet makes it use the cached artifacts as they are.
+	 * <p>
+	 * TODO: remove once the embedded Maven runtime records the same repository IDs
+	 * as the Maven version CI builds with (Maven 3.10 update), and check that the
+	 * launched build then reuses the cached artifacts without this property.
+	 */
+	private static final String TRACKING_FILENAME_PROPERTY = "aether.enhancedLocalRepository.trackingFilename=_m2e-console-test.repositories";
+
+	/**
+	 * Artifacts the outer build doesn't use (for example the JUnit Platform
+	 * launcher) still have to be downloaded. Parallel downloads from the CI mirror
+	 * intermittently fail with TLS session resumption errors ("No PSK available.
+	 * Unable to resume.", "peer not authenticated"), which Maven doesn't retry, so
+	 * download one artifact at a time.
+	 * <p>
+	 * TODO: investigate why TLS session resumption against the CI mirror fails, and
+	 * whether the launched build can run without any downloads (for example by
+	 * having the outer build resolve the Surefire providers and JUnit Platform
+	 * launcher the test projects need, or by running it offline). Remove this
+	 * property once downloads are no longer needed or reliable again.
+	 */
+	private static final String SERIAL_DOWNLOADS_PROPERTY = "aether.connector.basic.threads=1";
+
 	@SafeVarargs
 	private static IDocument runMavenBuild(String pomDir, String mode, int attrColorValue,
 			Entry<String, String>... properties) throws Exception {
@@ -307,7 +334,8 @@ public class ConsoleTest extends AbstractMavenProjectTestCase {
 		// significant lines
 		wc.setAttribute(MavenLaunchConstants.ATTR_COLOR, attrColorValue);
 		wc.setAttribute(MavenLaunchConstants.ATTR_PROPERTIES,
-				Arrays.stream(properties).map(e -> e.getKey() + "=" + e.getValue()).collect(toList()));
+				Stream.concat(Stream.of(TRACKING_FILENAME_PROPERTY, SERIAL_DOWNLOADS_PROPERTY),
+						Arrays.stream(properties).map(e -> e.getKey() + "=" + e.getValue())).collect(toList()));
 		wc.launch(mode, new NullProgressMonitor());
 
 		IConsole mavenConsole = consoleAfterStartSupplier.get(30, TimeUnit.SECONDS);
