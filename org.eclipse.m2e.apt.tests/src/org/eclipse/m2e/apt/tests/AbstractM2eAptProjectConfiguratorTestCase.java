@@ -1,5 +1,5 @@
 /*************************************************************************************
- * Copyright (c) 2012-2018 Red Hat, Inc. and others.
+ * Copyright (c) 2012-2026 Red Hat, Inc. and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -13,10 +13,10 @@
  ************************************************************************************/
 package org.eclipse.m2e.apt.tests;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -49,16 +49,16 @@ import org.eclipse.m2e.core.project.IProjectConfiguration;
 import org.eclipse.m2e.core.project.IProjectConfigurationManager;
 import org.eclipse.m2e.core.project.IProjectCreationListener;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Before;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.BeforeEach;
 
 @SuppressWarnings("restriction")
-abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenProjectTestCase {
+abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenProjectJupiterTestCase {
 	static final String COMPILER_OUTPUT_DIR = "target/generated-sources/annotations";
 	static final String PROCESSOR_OUTPUT_DIR = "target/generated-sources/apt";
 	static final String JPA_MODELGEN_VERSION = "5.6.4.Final";
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		super.setUp();
 		IPreferencesManager preferencesManager = MavenJdtAptPlugin.getPreferencesManager();
@@ -88,13 +88,13 @@ abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenPr
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 		IFolder annotationsFolder = p.getFolder(expectedOutputFolder);
-		assertTrue(annotationsFolder + " was not generated", annotationsFolder.exists());
+		assertTrue(annotationsFolder.exists(), annotationsFolder + " was not generated");
 
 		if (expectedTestOutputFolder != null && expectTestAttribute) {
 			IFolder testAnnotationsFolder = p.getFolder(expectedTestOutputFolder);
-			assertTrue(testAnnotationsFolder + " was not generated", testAnnotationsFolder.exists());
+			assertTrue(testAnnotationsFolder.exists(), testAnnotationsFolder + " was not generated");
 		}
 
 		FactoryPath factoryPath = (FactoryPath) AptConfig.getFactoryPath(javaProject);
@@ -102,12 +102,12 @@ abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenPr
 		assertFactoryContainerContains(factoryPath, "hibernate-jpa-2.0-api:1.0.0.Final");
 
 		IFile generatedFile = p.getFile(expectedOutputFolder + "/foo/bar/Dummy_.java");
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 
 		if (expectedTestOutputFolder != null) {
 			IFile generatedTestFile = p.getFile((expectTestAttribute ? expectedTestOutputFolder : expectedOutputFolder)
 					+ "/foo/bar/TestDummy_.java");
-			assertTrue(generatedTestFile + " was not generated", generatedTestFile.exists());
+			assertTrue(generatedTestFile.exists(), generatedTestFile + " was not generated");
 
 			boolean testAttributeFound = false;
 			entryLoop: for (IClasspathEntry entry : javaProject.getRawClasspath()) {
@@ -119,9 +119,9 @@ abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenPr
 				}
 			}
 			if (expectTestAttribute) {
-				assertTrue("test attribute not found, but expected", testAttributeFound);
+				assertTrue(testAttributeFound, "test attribute not found, but expected");
 			} else {
-				assertFalse("test attribute found, but not expected", testAttributeFound);
+				assertFalse(testAttributeFound, "test attribute found, but not expected");
 			}
 		}
 
