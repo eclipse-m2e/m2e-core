@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Hannes Wellmann and others
+ * Copyright (c) 2022, 2026 Hannes Wellmann and others
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -14,7 +14,7 @@
 
 package org.eclipse.m2e.internal.launch;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -31,13 +31,13 @@ import org.eclipse.jdt.launching.IVMInstall;
 import org.eclipse.jdt.launching.IVMInstallType;
 import org.eclipse.jdt.launching.JavaRuntime;
 import org.eclipse.m2e.actions.MavenLaunchConstants;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 @SuppressWarnings("restriction")
-public class MavenLaunchDelegateTest extends AbstractMavenProjectTestCase {
+public class MavenLaunchDelegateTest extends AbstractMavenProjectJupiterTestCase {
 
 	// If there is a dedicated locations for m2e.launching tests one day, move it
 	// there.

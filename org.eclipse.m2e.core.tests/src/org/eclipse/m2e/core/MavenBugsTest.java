@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2016, 2022 Red Hat Inc.
+ * Copyright (c) 2016, 2026 Red Hat Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -10,9 +10,9 @@
 
 package org.eclipse.m2e.core;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -41,15 +41,15 @@ import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.project.MavenProjectInfo;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 
-public class MavenBugsTest extends AbstractMavenProjectTestCase {
+public class MavenBugsTest extends AbstractMavenProjectJupiterTestCase {
 
-  @After
+  @AfterEach
   public void clearWorkspace() throws Exception {
     for(IProject p : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
       p.delete(true, null);
@@ -99,7 +99,7 @@ public class MavenBugsTest extends AbstractMavenProjectTestCase {
 		waitForJobsToComplete(monitor);
 		IMavenProjectFacade facade = MavenPluginActivator.getDefault().getMavenProjectManagerImpl().create(project.getFile("child/pom.xml"),
 			true, monitor);
-		Assert.assertNotNull(facade);
+		Assertions.assertNotNull(facade);
 		File[] multiModuleDirectory = new File[] { null };
 		facade.createExecutionContext().execute((context, monitor) -> multiModuleDirectory[0] = context.getExecutionRequest().getMultiModuleProjectDirectory(), null);
 		assertEquals(project.getLocation().toFile(), multiModuleDirectory[0]);
@@ -112,7 +112,7 @@ public class MavenBugsTest extends AbstractMavenProjectTestCase {
 		project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		waitForJobsToComplete(monitor);
 		IMarker[] markers = project.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_INFINITE);
-		assertEquals(Arrays.toString(markers), 0, markers.length);
+		assertEquals(0, markers.length, Arrays.toString(markers));
 	}
 
 	@Test
@@ -129,8 +129,8 @@ public class MavenBugsTest extends AbstractMavenProjectTestCase {
 		MavenProject project = result.getProject();
 		result = context.execute(project, (context1, monitor) -> {
 			MavenSession session = context1.getSession();
-			assertNotNull("getProjects", session.getProjects());
-			assertNotNull("getAllProjects", session.getAllProjects());
+			assertNotNull(session.getProjects(), "getProjects");
+			assertNotNull(session.getAllProjects(), "getAllProjects");
 			return session.getResult();
 		}, monitor);
 	}

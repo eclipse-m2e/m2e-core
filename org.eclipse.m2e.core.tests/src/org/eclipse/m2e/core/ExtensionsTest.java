@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -9,9 +9,9 @@
  *******************************************************************************/
 package org.eclipse.m2e.core;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -28,31 +28,31 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.m2e.core.embedder.IComponentLookup;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.m2e.tests.common.WorkspaceHelpers;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-public class ExtensionsTest extends AbstractMavenProjectTestCase {
+public class ExtensionsTest extends AbstractMavenProjectJupiterTestCase {
 	@Test
 	public void testProjectExtensions() throws Exception {
 		IProject project = createExisting("projectExtension", "resources/projects/projectExtension/", false);
 		waitForJobsToComplete(monitor);
 		IMavenProjectFacade facade = Adapters.adapt(project, IMavenProjectFacade.class);
-		Assert.assertNotNull(facade);
+		Assertions.assertNotNull(facade);
 		IComponentLookup projectLookup = facade.getComponentLookup();
 		Collection<AbstractMavenLifecycleParticipant> participantList = projectLookup
 				.lookupCollection(AbstractMavenLifecycleParticipant.class);
-		assertTrue("Should not return a project scoped extension", participantList.isEmpty());
+		assertTrue(participantList.isEmpty(), "Should not return a project scoped extension");
 		Collection<AbstractMavenLifecycleParticipant> buildParticipants = facade.createExecutionContext()
 				.execute((context, monitor) -> {
-					assertNotNull("context has no project!", context.getSession().getCurrentProject());
+					assertNotNull(context.getSession().getCurrentProject(), "context has no project!");
 					return context.getComponentLookup().lookupCollection(AbstractMavenLifecycleParticipant.class);
 				}, monitor);
-		assertTrue("the must be at laest one build participant!", buildParticipants.size() > 0);
+		assertTrue(buildParticipants.size() > 0, "the must be at laest one build participant!");
 		Collection<AbstractMavenLifecycleParticipant> participantListAfterCall = projectLookup
 				.lookupCollection(AbstractMavenLifecycleParticipant.class);
-		assertTrue("Should not return a project scoped extension", participantListAfterCall.isEmpty());
+		assertTrue(participantListAfterCall.isEmpty(), "Should not return a project scoped extension");
 	}
 
 	@Test
