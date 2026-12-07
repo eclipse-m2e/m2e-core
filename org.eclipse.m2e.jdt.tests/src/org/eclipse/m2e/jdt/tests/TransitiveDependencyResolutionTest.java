@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023-2023 Hannes Wellmann and others
+ * Copyright (c) 2023-2026 Hannes Wellmann and others
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -12,16 +12,16 @@
  *******************************************************************************/
 package org.eclipse.m2e.jdt.tests;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.Test;
 
-public class TransitiveDependencyResolutionTest extends AbstractMavenProjectTestCase {
+public class TransitiveDependencyResolutionTest extends AbstractMavenProjectJupiterTestCase {
 
 	@Test
 	public void resolutionOfOlderDependencyVersionsAsTransitiveDependency() throws Exception {
@@ -36,8 +36,8 @@ public class TransitiveDependencyResolutionTest extends AbstractMavenProjectTest
 		projectA.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		projectB.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		waitForJobsToComplete();
-		assertEquals("Project-A has errors", List.of(), findErrorMarkers(projectA));
-		assertEquals("Project-B has errors", List.of(), findErrorMarkers(projectB));
+		assertEquals(List.of(), findErrorMarkers(projectA), "Project-A has errors");
+		assertEquals(List.of(), findErrorMarkers(projectB), "Project-B has errors");
 	}
 
 }

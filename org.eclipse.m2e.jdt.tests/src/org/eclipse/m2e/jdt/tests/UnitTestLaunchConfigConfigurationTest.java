@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2024 Pascal Treilhes
+ * Copyright (c) 2024, 2026 Pascal Treilhes
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -11,11 +11,11 @@
 package org.eclipse.m2e.jdt.tests;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -39,18 +39,18 @@ import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.internal.preferences.MavenConfigurationImpl;
 import org.eclipse.m2e.jdt.internal.UnitTestSupport;
 import org.eclipse.m2e.jdt.internal.launch.MavenRuntimeClasspathProvider;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.hamcrest.Matchers;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameter;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @SuppressWarnings("restriction")
-@RunWith(Parameterized.class)
-public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectTestCase {
+@ParameterizedClass
+@MethodSource("data")
+public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectJupiterTestCase {
 
 	private static final String REPLACED_SUREFIRE_POM_STRING = "<!-- surefireArgs: replacedByArgsSets -->";
 	private static final String REPLACED_FAILSAFE_POM_STRING = "<!-- failsafeArgs: replacedByArgsSets -->";
@@ -102,7 +102,6 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 			""";
 
 	// Define the parameters to be used in the test
-	@Parameters
 	public static Collection<Object> data() {
 		return List.of(MavenRuntimeClasspathProvider.JDT_TESTNG_TEST, MavenRuntimeClasspathProvider.JDT_JUNIT_TEST);
 	}
@@ -111,7 +110,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 	public String testType;
 
 	@Override
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		super.setUp();
 		((MavenConfigurationImpl) MavenPlugin.getMavenConfiguration()).setAutomaticallyUpdateConfiguration(true);
@@ -124,7 +123,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 		// Get launch type
 		ILaunchConfigurationType type = LAUNCH_MANAGER.getLaunchConfigurationType(testType);
 
-		assumeTrue(testType + " support not available", type != null);
+		assumeTrue(type != null, testType + " support not available");
 
 		File pomFile = getTestFile("argumentsAreSet/pom.xml");
 		String surefireConf = SUREFIRE_ARGS_SET;
@@ -184,7 +183,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 		// Get launch type
 		ILaunchConfigurationType type = LAUNCH_MANAGER.getLaunchConfigurationType(testType);
 
-		assumeTrue(testType + " support not available", type != null);
+		assumeTrue(type != null, testType + " support not available");
 
 		File pomFile = getTestFile("argumentsAreSet/pom.xml");
 		String surefireConf = null;
@@ -244,7 +243,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 		// Get launch type
 		ILaunchConfigurationType type = LAUNCH_MANAGER.getLaunchConfigurationType(testType);
 
-		assumeTrue(testType + " support not available", type != null);
+		assumeTrue(type != null, testType + " support not available");
 
 		File pomFile = getTestFile("argumentsAreSet/pom.xml");
 		String surefireConf = SUREFIRE_ARGS_SET;
@@ -294,7 +293,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 		// Get launch type
 		ILaunchConfigurationType type = LAUNCH_MANAGER.getLaunchConfigurationType(testType);
 
-		assumeTrue(testType + " support not available", type != null);
+		assumeTrue(type != null, testType + " support not available");
 
 		File pomFile = getTestFile("argumentsAreSet/pom.xml");
 		String surefireConf = null;
@@ -343,7 +342,7 @@ public class UnitTestLaunchConfigConfigurationTest extends AbstractMavenProjectT
 		// Get launch type
 		ILaunchConfigurationType type = LAUNCH_MANAGER.getLaunchConfigurationType(testType);
 
-		assumeTrue(testType + " support not available", type != null);
+		assumeTrue(type != null, testType + " support not available");
 
 		File pomFile = getTestFile("deferredVariables/pom.xml");
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 Red Hat Inc.
+ * Copyright (c) 2021, 2026 Red Hat Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -10,7 +10,7 @@
 
 package org.eclipse.m2e.jdt.tests;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,23 +32,23 @@ import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.ui.internal.project.MavenProjectConfigurator;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.m2e.tests.common.FileHelpers;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportJob;
 import org.eclipse.ui.wizards.datatransfer.ProjectConfigurator;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 
 @SuppressWarnings("restriction")
-public class ImportJavaProjectTest extends AbstractMavenProjectTestCase {
+public class ImportJavaProjectTest extends AbstractMavenProjectJupiterTestCase {
 
   private File parentproject;
 
   @Override
-@Before
+@BeforeEach
   public void setUp() throws IOException {
     parentproject = createProjectDirectory("projects/parentproject", "parentproject");
   }
@@ -67,7 +67,7 @@ public class ImportJavaProjectTest extends AbstractMavenProjectTestCase {
   }
 
   @Override
-@After
+@AfterEach
   public void tearDown() throws IOException {
     FileHelpers.deleteDirectory(this.parentproject.getParentFile());
   }
@@ -76,14 +76,14 @@ public class ImportJavaProjectTest extends AbstractMavenProjectTestCase {
   public void testExecution() throws Exception {
     SmartImportJob job = new SmartImportJob(parentproject, Collections.emptySet(), true, true);
     Map<File, List<ProjectConfigurator>> proposals = job.getImportProposals(monitor);
-    Assert.assertEquals("Expected 3 projects to import", 3, proposals.size()); //$NON-NLS-1$
+    Assertions.assertEquals(3, proposals.size(), "Expected 3 projects to import"); //$NON-NLS-1$
     boolean mavenConfiguratorFound = false;
     for(ProjectConfigurator configurator : proposals.values().iterator().next()) {
       if(configurator instanceof MavenProjectConfigurator) {
         mavenConfiguratorFound = true;
       }
     }
-    Assert.assertTrue("Maven configurator not found while checking directory", mavenConfiguratorFound); //$NON-NLS-1$
+    Assertions.assertTrue(mavenConfiguratorFound, "Maven configurator not found while checking directory"); //$NON-NLS-1$
     // accept proposals
     job.setDirectoriesToImport(proposals.keySet());
     IWorkspaceRoot wsRoot = ResourcesPlugin.getWorkspace().getRoot();
@@ -92,14 +92,14 @@ public class ImportJavaProjectTest extends AbstractMavenProjectTestCase {
     job.join();
     HashSet<IProject> projects = new HashSet<>(Arrays.asList(wsRoot.getProjects()));
     projects.removeAll(beforeImport);
-    Assert.assertEquals("Expected only 3 new projects", 3, projects.size()); //$NON-NLS-1$
+    Assertions.assertEquals(3, projects.size(), "Expected only 3 new projects"); //$NON-NLS-1$
     for(IProject project : projects) {
-      Assert.assertTrue(
+      Assertions.assertTrue(
           project.getLocation().toFile().getCanonicalPath().startsWith(parentproject.getCanonicalPath()));
       refreshMavenProject(project);
       waitForJobsToComplete();
       IMavenProjectFacade mavenProject = MavenPlugin.getMavenProjectRegistry().getProject(project);
-      Assert.assertNotNull("Project not configured as Maven", mavenProject); //$NON-NLS-1$
+      Assertions.assertNotNull(mavenProject, "Project not configured as Maven"); //$NON-NLS-1$
     }
     IProject core = wsRoot.getProject("core");
     assertTrue(core.exists());

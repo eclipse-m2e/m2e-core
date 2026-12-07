@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2023 Red Hat, Inc. and others
+ * Copyright (c) 2020, 2026 Red Hat, Inc. and others
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -10,9 +10,9 @@
 
 package org.eclipse.m2e.jdt.tests;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -45,15 +45,15 @@ import org.eclipse.m2e.core.project.ResolverConfiguration;
 import org.eclipse.m2e.jdt.IClasspathManager;
 import org.eclipse.m2e.jdt.internal.ClasspathDescriptor;
 import org.eclipse.m2e.jdt.internal.MavenClasspathHelpers;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.Before;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class JavaConfigurationTest extends AbstractMavenProjectTestCase {
+public class JavaConfigurationTest extends AbstractMavenProjectJupiterTestCase {
 
 	@Override
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		super.setUp();
 		((MavenConfigurationImpl) MavenPlugin.getMavenConfiguration()).setAutomaticallyUpdateConfiguration(true);
@@ -206,9 +206,9 @@ public class JavaConfigurationTest extends AbstractMavenProjectTestCase {
 				.map(IClasspathEntry::getPath).map(IPath::toString).toList();
 		
 		// Should have base Java 8 source folder plus Java 11 and Java 17 specific folders
-		assertTrue("Should contain src/main/java", srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java")));
-		assertTrue("Should contain src/main/java-11", srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java-11")));
-		assertTrue("Should contain src/main/java-17", srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java-17")));
+		assertTrue(srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java")), "Should contain src/main/java");
+		assertTrue(srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java-11")), "Should contain src/main/java-11");
+		assertTrue(srcEntryPaths.stream().anyMatch(p -> p.contains("src/main/java-17")), "Should contain src/main/java-17");
 		
 		// Check default java setting is correct
 		assertEquals("1.8", project.getOption(JavaCore.COMPILER_SOURCE, false));
@@ -225,14 +225,14 @@ public class JavaConfigurationTest extends AbstractMavenProjectTestCase {
 							.filter(attr -> "release".equals(attr.getName()))
 							.map(IClasspathAttribute::getValue)
 							.findFirst().orElse(null);
-					assertEquals("Java 11 source folder should have release 11", "11", releaseAttr);
+					assertEquals("11", releaseAttr, "Java 11 source folder should have release 11");
 				} else if(path.contains("java-17")) {
 					// Check release attribute
 					String releaseAttr = Arrays.stream(entry.getExtraAttributes())
 							.filter(attr -> "release".equals(attr.getName()))
 							.map(IClasspathAttribute::getValue)
 							.findFirst().orElse(null);
-					assertEquals("Java 17 source folder should have release 17", "17", releaseAttr);
+					assertEquals("17", releaseAttr, "Java 17 source folder should have release 17");
 				}
 			}
 		}
