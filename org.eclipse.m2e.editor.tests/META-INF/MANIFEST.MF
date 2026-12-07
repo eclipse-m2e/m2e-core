@@ -8,7 +8,6 @@ Automatic-Module-Name: org.eclipse.m2e.editor.tests
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Require-Bundle: org.eclipse.m2e.editor,
  org.eclipse.m2e.tests.common,
- org.junit,
  org.eclipse.core.resources,
  org.eclipse.core.runtime,
  org.eclipse.ui.ide,
@@ -23,3 +22,5 @@ Require-Bundle: org.eclipse.m2e.editor,
  org.eclipse.m2e.core.ui,
  org.eclipse.wst.sse.core,
  org.eclipse.wst.xml.core
+Import-Package: org.junit.jupiter.api;version="[5.14.0,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.14.0,6.0.0)"

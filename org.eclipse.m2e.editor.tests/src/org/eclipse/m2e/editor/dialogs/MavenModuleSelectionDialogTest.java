@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010 Sonatype, Inc.
+ * Copyright (c) 2010, 2026 Sonatype, Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -13,13 +13,13 @@
 
 package org.eclipse.m2e.editor.dialogs;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
@@ -33,10 +33,10 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.TreeItem;
 
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 
 
-public class MavenModuleSelectionDialogTest extends AbstractMavenProjectTestCase {
+public class MavenModuleSelectionDialogTest extends AbstractMavenProjectJupiterTestCase {
 
   private static final String PROJECT1 = "project1";
 
@@ -56,7 +56,7 @@ public class MavenModuleSelectionDialogTest extends AbstractMavenProjectTestCase
 
     waitForJobsToComplete();
 
-    assertEquals("Imported projects", 4, projects.length);
+    assertEquals(4, projects.length, "Imported projects");
     assertEquals(PROJECT1, projects[0].getName());
     assertEquals(PROJECT2, projects[1].getName());
     assertEquals(PROJECT3, projects[2].getName());
@@ -94,11 +94,10 @@ public class MavenModuleSelectionDialogTest extends AbstractMavenProjectTestCase
       private void checkEnabledItems(TreeItem[] items) {
         for(TreeItem item : items) {
           Object data = item.getData();
-          assertTrue("Tree element data is IResource", data instanceof IResource);
+          assertTrue(data instanceof IResource, "Tree element data is IResource");
 
-          assertEquals("Tree element data is disabled if found in the known project list",
-              excludedProjects.contains(((IResource) data).getLocation()),
-              disabledColor.equals(((IColorProvider) viewer.getLabelProvider()).getForeground(data)));
+          assertEquals(excludedProjects.contains(((IResource) data).getLocation()),
+              disabledColor.equals(((IColorProvider) viewer.getLabelProvider()).getForeground(data)), "Tree element data is disabled if found in the known project list");
 
           checkEnabledItems(item.getItems());
         }
