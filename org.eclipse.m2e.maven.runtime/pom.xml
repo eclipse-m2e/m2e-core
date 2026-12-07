@@ -212,7 +212,7 @@
 								javax.annotation;version="[1.2.0,2.0.0)",\
 								org.apache.commons.cli*, \
 								org.apache.commons.codec*;version="[1.21,2)",\
-								org.objectweb.asm,\
+								org.objectweb.asm;version="[9.10,10)",\
 								org.osgi.*,\
 							
 							Require-Bundle: \
