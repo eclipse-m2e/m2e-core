@@ -1,5 +1,5 @@
 /*************************************************************************************
- * Copyright (c) 2012-2018 Red Hat, Inc. and others.
+ * Copyright (c) 2012-2026 Red Hat, Inc. and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -13,11 +13,11 @@
  ************************************************************************************/
 package org.eclipse.m2e.apt.tests;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.HashMap;
 import java.util.List;
@@ -38,7 +38,7 @@ import org.eclipse.m2e.apt.internal.Messages;
 import org.eclipse.m2e.apt.preferences.AnnotationProcessingMode;
 import org.eclipse.m2e.apt.preferences.IPreferencesManager;
 import org.eclipse.osgi.util.NLS;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
 public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfiguratorTestCase {
@@ -113,10 +113,10 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertFalse("Annotation processing is enabled for " + p, AptConfig.isEnabled(javaProject));
+		assertFalse(AptConfig.isEnabled(javaProject), "Annotation processing is enabled for " + p);
 		String expectedOutputFolder = COMPILER_OUTPUT_DIR;
 		IFolder annotationsFolder = p.getFolder(expectedOutputFolder);
-		assertFalse(annotationsFolder + " was generated", annotationsFolder.exists());
+		assertFalse(annotationsFolder.exists(), annotationsFolder + " was generated");
 	}
 
 	@Test
@@ -128,10 +128,10 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 		String expectedOutputFolder = COMPILER_OUTPUT_DIR;
 		IFolder annotationsFolder = p.getFolder(expectedOutputFolder);
-		assertTrue(annotationsFolder + " was not generated", annotationsFolder.exists());
+		assertTrue(annotationsFolder.exists(), annotationsFolder + " was not generated");
 
 		FactoryPath factoryPath = (FactoryPath) AptConfig.getFactoryPath(javaProject);
 		assertEquals(2, factoryPath.getEnabledContainers().size());
@@ -139,7 +139,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 
 		IFile generatedFile = p.getFile(expectedOutputFolder + "/foo/bar/AutoValue_Dummy.java");
 
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 		assertNoErrors(p);
 	}
 
@@ -151,10 +151,10 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 			IProject p = importProject("projects/p1/pom.xml");
 			waitForJobsToComplete();
 			IJavaProject javaProject = JavaCore.create(p);
-			assertFalse("JDT APT support was enabled", AptConfig.isEnabled(javaProject));
+			assertFalse(AptConfig.isEnabled(javaProject), "JDT APT support was enabled");
 
 			IFolder annotationsFolder = p.getFolder(COMPILER_OUTPUT_DIR);
-			assertFalse(annotationsFolder + " was generated", annotationsFolder.exists());
+			assertFalse(annotationsFolder.exists(), annotationsFolder + " was generated");
 
 		} finally {
 			preferencesManager.setAnnotationProcessorMode(null, AnnotationProcessingMode.jdt_apt);
@@ -166,7 +166,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IProject p = importProject("projects/p1/pom.xml");
 		waitForJobsToComplete();
 		IJavaProject javaProject = JavaCore.create(p);
-		assertTrue("JDT APT support was not enabled", AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "JDT APT support was not enabled");
 
 		// Manually disable APT support
 		AptConfig.setEnabled(javaProject, false);
@@ -179,7 +179,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		updateProject(p);
 
 		// Check APT support is still disabled
-		assertFalse("JDT APT support was enabled", AptConfig.isEnabled(javaProject));
+		assertFalse(AptConfig.isEnabled(javaProject), "JDT APT support was enabled");
 
 	}
 
@@ -191,7 +191,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IProject p = importProject("projects/p1/pom.xml");
 		waitForJobsToComplete();
 		IJavaProject javaProject = JavaCore.create(p);
-		assertFalse("JDT APT Processing on Edit was enabled", AptConfig.shouldProcessDuringReconcile(javaProject));
+		assertFalse(AptConfig.shouldProcessDuringReconcile(javaProject), "JDT APT Processing on Edit was enabled");
 
 	}
 
@@ -200,7 +200,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IProject p = importProject("projects/p1/pom.xml");
 		waitForJobsToComplete();
 		IJavaProject javaProject = JavaCore.create(p);
-		assertTrue("JDT APT Processing on Edit was not enabled", AptConfig.shouldProcessDuringReconcile(javaProject));
+		assertTrue(AptConfig.shouldProcessDuringReconcile(javaProject), "JDT APT Processing on Edit was not enabled");
 
 		IPreferencesManager preferencesManager = MavenJdtAptPlugin.getPreferencesManager();
 		preferencesManager.setAnnotationProcessDuringReconcile(p, false);
@@ -209,7 +209,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		updateProject(p);
 
 		// Check APT process on edit is still disabled
-		assertFalse("JDT APT Processing on Edit was enabled", AptConfig.shouldProcessDuringReconcile(javaProject));
+		assertFalse(AptConfig.shouldProcessDuringReconcile(javaProject), "JDT APT Processing on Edit was enabled");
 	}
 
 	@Test
@@ -226,7 +226,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		updateProject(p);
 
 		// Check Eclipse Project settings override pom property
-		assertTrue("JDT APT Processing on Edit disabled for " + p, AptConfig.shouldProcessDuringReconcile(javaProject));
+		assertTrue(AptConfig.shouldProcessDuringReconcile(javaProject), "JDT APT Processing on Edit disabled for " + p);
 	}
 
 	@Test
@@ -238,13 +238,13 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 			waitForJobsToComplete();
 
 			IJavaProject javaProject = JavaCore.create(p);
-			assertFalse("JDT APT support was enabled", AptConfig.isEnabled(javaProject));
+			assertFalse(AptConfig.isEnabled(javaProject), "JDT APT support was enabled");
 
 			IFolder annotationsFolder = p.getFolder(PROCESSOR_OUTPUT_DIR);
-			assertTrue(annotationsFolder + " was not generated", annotationsFolder.exists());
+			assertTrue(annotationsFolder.exists(), annotationsFolder + " was not generated");
 
 			IFolder testAnnotationsFolder = p.getFolder("target/generated-sources/apt-test");
-			assertTrue(testAnnotationsFolder + " was not generated", testAnnotationsFolder.exists());
+			assertTrue(testAnnotationsFolder.exists(), testAnnotationsFolder + " was not generated");
 
 		} finally {
 			preferencesManager.setAnnotationProcessorMode(null, AnnotationProcessingMode.jdt_apt);
@@ -265,12 +265,12 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		waitForJobsToComplete();
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
-		assertTrue("Annotation processing is disabled for " + projectName, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + projectName);
 		Map<String, String> options = AptConfig.getRawProcessorOptions(javaProject);
 		for (Map.Entry<String, String> option : expectedOptions.entrySet()) {
-			assertEquals("Unexpected value for " + option.getKey(), option.getValue(), options.get(option.getKey()));
+			assertEquals(option.getValue(), options.get(option.getKey()), "Unexpected value for " + option.getKey());
 			if (option.getValue() == null) {
-				assertTrue(option.getKey() + " is missing ", options.containsKey(option.getKey()));
+				assertTrue(options.containsKey(option.getKey()), option.getKey() + " is missing ");
 			}
 		}
 		return p;
@@ -298,9 +298,9 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		updateProject(p);
 
 		// Check Eclipse Project settings override pom property
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 		IFolder annotationsFolder = p.getFolder(PROCESSOR_OUTPUT_DIR);
-		assertTrue(annotationsFolder + " was not generated", annotationsFolder.exists());
+		assertTrue(annotationsFolder.exists(), annotationsFolder + " was not generated");
 	}
 
 	@Test
@@ -331,9 +331,9 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 		IFile generatedFile = p.getFile("target/generated-sources/annotations/foo/bar/Dummy_.java");
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 		assertNoErrors(p);
 
 		FactoryPath factoryPath = (FactoryPath) AptConfig.getFactoryPath(javaProject);
@@ -349,7 +349,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		waitForJobsToComplete();
 
 		IFile generatedFile = p.getFile(expectedOutputFolder + "/foo/bar/Dummy_.java");
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
@@ -363,7 +363,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 
 		expectedOutputFolder = COMPILER_OUTPUT_DIR;
 		generatedFile = p.getFile(expectedOutputFolder + "/foo/bar/Dummy_.java");
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 
 		javaProject = JavaCore.create(p);
 		assertClasspathEntry(javaProject, PROCESSOR_OUTPUT_DIR, false);
@@ -385,7 +385,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		assertFactoryContainerContains(factoryPath, "hibernate-jpa-2.0-api:1.0.0.Final");
 
 		IFile generatedFile = p.getFile(COMPILER_OUTPUT_DIR + "/foo/bar/Dummy_.java");
-		assertTrue(generatedFile + " was not generated", generatedFile.exists());
+		assertTrue(generatedFile.exists(), generatedFile + " was not generated");
 		assertNoErrors(p);
 	}
 
@@ -397,7 +397,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 
 		FactoryPath factoryPath = (FactoryPath) AptConfig.getFactoryPath(javaProject);
 		assertFactoryContainerContains(factoryPath, "hibernate-jpamodelgen:" + JPA_MODELGEN_VERSION);
@@ -414,7 +414,7 @@ public class M2eAptProjectconfiguratorTest extends AbstractM2eAptProjectConfigur
 		IJavaProject javaProject = JavaCore.create(p);
 		assertNotNull(javaProject);
 
-		assertTrue("Annotation processing is disabled for " + p, AptConfig.isEnabled(javaProject));
+		assertTrue(AptConfig.isEnabled(javaProject), "Annotation processing is disabled for " + p);
 
 		FactoryPath factoryPath = (FactoryPath) AptConfig.getFactoryPath(javaProject);
 		assertFactoryContainerContains(factoryPath, "hibernate-jpamodelgen:" + JPA_MODELGEN_VERSION);

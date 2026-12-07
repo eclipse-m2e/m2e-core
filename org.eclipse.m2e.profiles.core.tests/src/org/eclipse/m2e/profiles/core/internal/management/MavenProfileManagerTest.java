@@ -1,5 +1,5 @@
 /*************************************************************************************
- * Copyright (c) 2011-2014 Red Hat, Inc. and others.
+ * Copyright (c) 2011-2026 Red Hat, Inc. and others.
  * All rights reserved. This program and the accompanying materials 
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -13,8 +13,8 @@
 
 package org.eclipse.m2e.profiles.core.internal.management;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,10 +28,10 @@ import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.profiles.core.internal.IProfileManager;
 import org.eclipse.m2e.profiles.core.internal.ProfileData;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectTestCase;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleException;
 import org.osgi.framework.FrameworkUtil;
@@ -39,18 +39,18 @@ import org.osgi.util.tracker.ServiceTracker;
 
 
 @SuppressWarnings("restriction")
-public class MavenProfileManagerTest extends AbstractMavenProjectTestCase {
+public class MavenProfileManagerTest extends AbstractMavenProjectJupiterTestCase {
 
 	private static ServiceTracker<IProfileManager, IProfileManager> profileManagerTracker;
 
-	@BeforeClass
+	@BeforeAll
 	public static void setUpProfileManagerTracker() throws BundleException {
 		BundleContext context = FrameworkUtil.getBundle(MavenProfileManagerTest.class).getBundleContext();
 		profileManagerTracker = new ServiceTracker<>(context, IProfileManager.class, null);
 		profileManagerTracker.open();
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void tearDownProfileManagerTracker() {
 		profileManagerTracker.close();
 	}
@@ -64,7 +64,7 @@ public class MavenProfileManagerTest extends AbstractMavenProjectTestCase {
     String pomPath = "resources/projects/relative-path-profiles/modules/module-a/pom.xml";
     IProject project = importProject(pomPath);
     waitForJobsToComplete();
-    assertNotNull(pomPath + " could not be imported", project);
+    assertNotNull(project, pomPath + " could not be imported");
 
     IMavenProjectFacade facade = MavenPlugin.getMavenProjectRegistry().create(project.getFile(IMavenConstants.POM_FILE_NAME), true, monitor);
 
