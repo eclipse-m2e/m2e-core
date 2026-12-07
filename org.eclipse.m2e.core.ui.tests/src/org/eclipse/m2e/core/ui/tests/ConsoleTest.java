@@ -20,10 +20,9 @@ import static java.util.stream.Collectors.toList;
 import static org.eclipse.m2e.actions.MavenLaunchConstants.ATTR_COLOR_VALUE_ALWAYS;
 import static org.eclipse.m2e.actions.MavenLaunchConstants.ATTR_COLOR_VALUE_NEVER;
 import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.instanceOf;
-import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -199,7 +198,7 @@ public class ConsoleTest extends AbstractMavenProjectJupiterTestCase {
 		IWorkbenchPart activePart = display.syncCall( // get activePart in subsequent display.syncCall to await updates
 				() -> PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().getActivePart());
 		assertEquals(expectedEditorTitle, activePart.getTitle(), "Expected window part has not been opened");
-		assertThat("Expected window part has not been opened", activePart, is(instanceOf((Class<?>) expectedPartType)));
+		assertInstanceOf(expectedPartType, activePart, "Expected window part has not been opened");
 	}
 
 	private static void assertDebugeePrintOutAndDebuggerLaunch(IDocument document, String debugLaunchName, String port)

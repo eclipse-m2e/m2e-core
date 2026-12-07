@@ -14,7 +14,7 @@
 package org.eclipse.m2e.editor.dialogs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -94,9 +94,9 @@ public class MavenModuleSelectionDialogTest extends AbstractMavenProjectJupiterT
       private void checkEnabledItems(TreeItem[] items) {
         for(TreeItem item : items) {
           Object data = item.getData();
-          assertTrue(data instanceof IResource, "Tree element data is IResource");
+          IResource resource = assertInstanceOf(IResource.class, data, "Tree element data is IResource");
 
-          assertEquals(excludedProjects.contains(((IResource) data).getLocation()),
+          assertEquals(excludedProjects.contains(resource.getLocation()),
               disabledColor.equals(((IColorProvider) viewer.getLabelProvider()).getForeground(data)), "Tree element data is disabled if found in the known project list");
 
           checkEnabledItems(item.getItems());

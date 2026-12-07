@@ -13,6 +13,7 @@
 
 package org.eclipse.m2e.core.internal.project;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,9 +32,7 @@ public class WorkspaceStateWriterTest extends AbstractMavenProjectJupiterTestCas
     createExisting(getClass().getSimpleName(), "resources/projects/simplePomOK", true);
     waitForJobsToComplete(monitor);
     var manager = MavenPluginActivator.getDefault().getMavenProjectManager();
-    assertNotNull(manager);
-    assertTrue(manager instanceof MavenProjectManager);
-    var file = ((MavenProjectManager) manager).getWorkspaceStateFile();
+    var file = assertInstanceOf(MavenProjectManager.class, manager).getWorkspaceStateFile();
     assertNotNull(file);
     assertTrue(file.exists());
   }

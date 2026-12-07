@@ -10,6 +10,7 @@
 package org.eclipse.m2e.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,7 +50,7 @@ public class ExtensionsTest extends AbstractMavenProjectJupiterTestCase {
 					assertNotNull(context.getSession().getCurrentProject(), "context has no project!");
 					return context.getComponentLookup().lookupCollection(AbstractMavenLifecycleParticipant.class);
 				}, monitor);
-		assertTrue(buildParticipants.size() > 0, "the must be at laest one build participant!");
+		assertFalse(buildParticipants.isEmpty(), "the must be at laest one build participant!");
 		Collection<AbstractMavenLifecycleParticipant> participantListAfterCall = projectLookup
 				.lookupCollection(AbstractMavenLifecycleParticipant.class);
 		assertTrue(participantListAfterCall.isEmpty(), "Should not return a project scoped extension");
