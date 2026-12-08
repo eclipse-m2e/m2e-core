@@ -75,7 +75,8 @@ mvn clean verify
 # Skip all tests
 mvn clean verify -DskipTests
 
-# Include integration tests (m2e-core-tests submodule)
+# Include integration tests (m2e-core-tests submodule, at the head of its main branch like CI)
+git submodule update --init --remote
 mvn clean verify -Pits
 
 # Build a single module (e.g., only the core bundle)
