@@ -27,6 +27,9 @@ jobs:
       with:
         fetch-depth: 0
         submodules: true
+    - name: Use the latest m2e-core-tests
+      # Test against the head of m2e-core-tests' main branch, like the Jenkins build, not the commit the submodule points to
+      run: git submodule update --remote m2e-core-tests
     - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         java-version: |
