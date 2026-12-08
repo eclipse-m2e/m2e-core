@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012 Sonatype, Inc.
+ * Copyright (c) 2012, 2026 Sonatype, Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.runtime.CoreException;
@@ -49,7 +49,7 @@ public class ClasspathHelpers {
         return cpe;
       }
     }
-    Assert.fail("Missing classpath entry " + path);
+    Assertions.fail("Missing classpath entry " + path);
     return null;
   }
 
@@ -67,7 +67,7 @@ public class ClasspathHelpers {
         count++ ;
       }
     }
-    Assert.assertEquals("Unexpected classpath with prefix " + Arrays.toString(segments), 1, count);
+    Assertions.assertEquals(1, count, "Unexpected classpath with prefix " + Arrays.toString(segments));
   }
 
   private static boolean startsWith(IPath path, String[] segments) {
@@ -92,7 +92,7 @@ public class ClasspathHelpers {
         count++ ;
       }
     }
-    Assert.assertEquals("Number of classpath entries with path " + path, 1, count);
+    Assertions.assertEquals(1, count, "Number of classpath entries with path " + path);
   }
 
   /**
@@ -126,7 +126,7 @@ public class ClasspathHelpers {
     for(IClasspathEntry cpe : entries) {
       sb_actual.append(cpe.getPath().toPortableString()).append("\n");
     }
-    Assert.fail("The following entries could not be matched to the classpath: \n" + sb_expected.toString()
+    Assertions.fail("The following entries could not be matched to the classpath: \n" + sb_expected.toString()
         + "\nThe actual classpath is:\n" + sb_actual.toString());
     return Map.of();
   }
@@ -137,7 +137,7 @@ public class ClasspathHelpers {
   public static Map<String, IClasspathEntry> assertClasspath(IProject project, String... expectedPatterns)
       throws CoreException {
     IJavaProject javaProject = JavaCore.create(project);
-    Assert.assertNotNull("Is a Java project", javaProject);
+    Assertions.assertNotNull(javaProject, "Is a Java project");
     return assertClasspath(expectedPatterns, javaProject.getRawClasspath());
   }
 

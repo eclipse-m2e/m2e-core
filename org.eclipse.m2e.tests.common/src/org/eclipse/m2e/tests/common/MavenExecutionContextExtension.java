@@ -25,8 +25,8 @@ import org.eclipse.m2e.core.MavenPlugin;
 
 
 /**
- * Jupiter counterpart of {@link MavenTestRunner}: runs test methods annotated with
- * {@link RequireMavenExecutionContext}, or declared in a class annotated with it, inside a Maven execution context.
+ * Runs test methods annotated with {@link RequireMavenExecutionContext}, or declared in a class annotated with it,
+ * inside a Maven execution context.
  */
 public class MavenExecutionContextExtension implements InvocationInterceptor {
 

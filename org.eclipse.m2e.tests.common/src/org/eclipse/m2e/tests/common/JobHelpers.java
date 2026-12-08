@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008-2010 Sonatype, Inc.
+ * Copyright (c) 2008-2026 Sonatype, Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.IWorkspaceRunnable;
@@ -93,7 +93,8 @@ public class JobHelpers {
         }
       }
 
-      Assert.assertFalse("Could not flush background processing queues: " + getProcessingQueues(jobManager), processed);
+      Assertions.assertFalse(processed,
+          "Could not flush background processing queues: " + getProcessingQueues(jobManager));
     } finally {
       jobManager.resume();
     }
@@ -146,7 +147,7 @@ public class JobHelpers {
         return;
       }
       boolean timeout = System.currentTimeMillis() > limit;
-      Assert.assertFalse("Timeout while waiting for completion of job: " + job, timeout);
+      Assertions.assertFalse(timeout, "Timeout while waiting for completion of job: " + job);
       job.wakeUp();
       try {
         Thread.sleep(POLLING_DELAY);
@@ -178,7 +179,8 @@ public class JobHelpers {
         return;
       }
       boolean timeout = System.currentTimeMillis() > limit;
-      Assert.assertFalse("Timeout while waiting for completion of launch: " + launch.getLaunchConfiguration(), timeout);
+      Assertions.assertFalse(timeout,
+          "Timeout while waiting for completion of launch: " + launch.getLaunchConfiguration());
       try {
         Thread.sleep(POLLING_DELAY);
       } catch(InterruptedException e) {

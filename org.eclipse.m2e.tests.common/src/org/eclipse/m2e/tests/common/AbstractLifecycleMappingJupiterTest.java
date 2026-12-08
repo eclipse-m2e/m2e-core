@@ -50,7 +50,7 @@ import org.eclipse.m2e.core.project.configurator.MojoExecutionKey;
 
 
 /**
- * Jupiter counterpart of {@link AbstractLifecycleMappingTest}.
+ * Base class for JUnit Jupiter tests of lifecycle mapping.
  */
 @SuppressWarnings("restriction")
 @RequireMavenExecutionContext
