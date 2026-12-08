@@ -167,7 +167,7 @@ If your binary output changes but the version was already bumped, add a note to 
 ### Testing
 
 All tests run inside a live Eclipse workbench (Tycho Surefire UI harness).
-Test classes extend `AbstractMavenProjectTestCase` from `org.eclipse.m2e.tests.common`.
+Tests use JUnit Jupiter. Test classes extend `AbstractMavenProjectJupiterTestCase` from `org.eclipse.m2e.tests.common`.
 
 Key helpers inherited from the base class:
 - `importProject("resources/projects/my-project/pom.xml")` — imports a Maven project from the test bundle's `resources/` folder into the test workspace.
