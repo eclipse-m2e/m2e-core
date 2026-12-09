@@ -13,6 +13,8 @@
 
 package org.eclipse.m2e.core.internal.project.registry;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -39,10 +41,11 @@ import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.project.MavenProjectInfo;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 
 
-public class MemoryConsumptionTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MemoryConsumptionTest {
 
   @Test
   public void testImportLongBuildChain() throws Exception {
@@ -65,7 +68,7 @@ public class MemoryConsumptionTest extends AbstractMavenProjectJupiterTestCase {
           .collect(Collectors.toList());
       MavenPlugin.getProjectConfigurationManager().importProjects(toImport, new ProjectImportConfiguration(), null,
           new NullProgressMonitor());
-      waitForJobsToComplete(monitor);
+      waitForJobsToComplete();
       for(IProject p : ResourcesPlugin.getWorkspace().getRoot().getProjects()) {
         if(p.hasNature(IMavenConstants.NATURE_ID)) {
           File pomFile = p.getFile("pom.xml").getLocation().toFile();

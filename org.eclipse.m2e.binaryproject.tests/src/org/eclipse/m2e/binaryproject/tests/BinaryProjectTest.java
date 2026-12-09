@@ -31,12 +31,13 @@ import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.jdt.internal.BuildPathManager;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.eclipse.m2e.tests.common.ClasspathHelpers;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings({"restriction"})
-public class BinaryProjectTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class BinaryProjectTest {
   IProgressMonitor monitor = new NullProgressMonitor();
 
   @Test

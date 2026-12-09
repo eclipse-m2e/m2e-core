@@ -25,13 +25,12 @@ import org.eclipse.jdt.launching.IVMInstall;
 import org.eclipse.jdt.launching.IVMInstallType;
 import org.eclipse.jdt.launching.JavaRuntime;
 import org.eclipse.m2e.jdt.MavenExecutionJre;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 @SuppressWarnings("restriction")
-public class MavenExecutionJreTest extends AbstractMavenProjectJupiterTestCase {
+public class MavenExecutionJreTest {
 
 	private static final String DEFAULT_VM = "defaultVM";
 	private static final List<String> AVAILABLE_VM_VERSIONS = List.of("17.0.4", "11.0.7", "13.0.5", "11.0.1", "1.8.0");
