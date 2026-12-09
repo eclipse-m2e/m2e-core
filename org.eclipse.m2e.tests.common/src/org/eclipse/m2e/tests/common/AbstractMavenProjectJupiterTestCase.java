@@ -26,27 +26,20 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.extension.ExtensionContext;
-import org.junit.jupiter.api.extension.TestWatcher;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
@@ -69,12 +62,6 @@ import org.eclipse.jdt.core.IClasspathEntry;
 import org.eclipse.jdt.core.IJavaProject;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.jdt.core.JavaModelException;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.events.SelectionListener;
-import org.eclipse.swt.layout.FillLayout;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Display;
-import org.eclipse.swt.widgets.Shell;
 
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.composition.CycleDetectedInComponentGraphException;
@@ -89,7 +76,6 @@ import org.eclipse.m2e.core.embedder.IMavenConfiguration;
 import org.eclipse.m2e.core.embedder.MavenModelManager;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
-import org.eclipse.m2e.core.internal.lifecyclemapping.LifecycleMappingFactory;
 import org.eclipse.m2e.core.internal.preferences.MavenConfigurationImpl;
 import org.eclipse.m2e.core.internal.project.ProjectConfigurationManager;
 import org.eclipse.m2e.core.internal.project.registry.MavenProjectFacade;
@@ -112,86 +98,25 @@ import org.eclipse.m2e.jdt.internal.BuildPathManager;
 
 
 /**
- * Base class for JUnit Jupiter tests that work with Maven projects in the workspace.
+ * Base class for JUnit Jupiter tests that work with Maven projects in the workspace. New tests should be annotated
+ * with {@link MavenProjectTest} instead, and use the static helpers of {@link MavenProjectHelpers}.
  * <p>
  * Subclasses that override {@link #setUp()} or {@link #tearDown()} must annotate the override with
  * {@link BeforeEach} or {@link AfterEach} again: Jupiter does not run overridden lifecycle methods otherwise.
  */
 @SuppressWarnings("restriction")
-@ExtendWith(MavenExecutionContextExtension.class)
-@ExtendWith(AbstractMavenProjectJupiterTestCase.WaitForUserAfterFailure.class)
+@MavenProjectTest
 public abstract class AbstractMavenProjectJupiterTestCase {
 
-  protected static final boolean STOP_ON_FAILED_TEST = Boolean.getBoolean("m2e.stopOnFailedTest");
+  protected static final boolean STOP_ON_FAILED_TEST = MavenProjectTestExtension.STOP_ON_FAILED_TEST;
 
   public static final int DELETE_RETRY_COUNT = 10;
 
   public static final long DELETE_RETRY_DELAY = 6000L;
 
-  protected static final IProgressMonitor monitor = new IProgressMonitor() {
-
-    AtomicBoolean canceled = new AtomicBoolean();
-
-    public void worked(int work) {
-      driveEvents();
-    }
-
-    public void subTask(String name) {
-      driveEvents();
-
-    }
-
-    public void setTaskName(String name) {
-      driveEvents();
-
-    }
-
-    public void setCanceled(boolean value) {
-      canceled.set(value);
-    }
-
-    public boolean isCanceled() {
-      return canceled.get();
-    }
-
-    public void internalWorked(double work) {
-      driveEvents();
-
-    }
-
-    public void done() {
-      driveEvents();
-
-    }
-
-    public void beginTask(String name, int totalWork) {
-      driveEvents();
-    }
-  };
+  protected static final IProgressMonitor monitor = MavenProjectHelpers.monitor;
 
   protected IWorkspace workspace;
-
-  /**
-   * If the {@code m2e.stopOnFailedTest} system property is set, keeps the workbench open after a failed test until the
-   * user presses the shown button, so the state of the workspace can be inspected.
-   */
-  protected static void waitForUserAfterFailure() {
-    if(STOP_ON_FAILED_TEST) {
-      AtomicBoolean wait = new AtomicBoolean(true);
-      Shell shell = new Shell(Display.getCurrent());
-      shell.setLayout(new FillLayout());
-      Button button = new Button(shell, SWT.PUSH);
-      button.setText("Shutdown test");
-
-      SelectionListener.widgetSelectedAdapter(ev -> wait.set(false));
-      shell.setVisible(true);
-      shell.pack();
-      while(wait.get() && !shell.isDisposed()) {
-        driveEvents();
-        Display.getCurrent().sleep();
-      }
-    }
-  }
 
   protected File repo;
 
@@ -200,8 +125,6 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   protected Job downloadSourcesJob;
 
   protected IMavenConfiguration mavenConfiguration;
-
-  private String oldUserSettingsFile;
 
   /**
    * The name of the currently running test method.
@@ -213,52 +136,17 @@ public abstract class AbstractMavenProjectJupiterTestCase {
     testName = testInfo.getTestMethod().map(Method::getName).orElse(testInfo.getDisplayName());
   }
 
+  /**
+   * Initializes the fields of this class. {@link MavenProjectTestExtension} prepares the workspace before this runs.
+   */
   @BeforeEach
   public void setUp() throws Exception {
-    monitor.setCanceled(false);
     workspace = ResourcesPlugin.getWorkspace();
     mavenConfiguration = MavenPlugin.getMavenConfiguration();
-    setAutoBuilding(false);
-    setAutomaticallyUpdateConfiguration(false);
-
-    // lets not assume we've got subversion in the target platform
-    Hashtable<String, String> options = JavaCore.getOptions();
-    options.put(JavaCore.CORE_JAVA_BUILD_RESOURCE_COPY_FILTER, ".svn/");
-    JavaCore.setOptions(options);
-
     projectRefreshJob = MavenPluginActivator.getDefault().getProjectManagerRefreshJob();
-    projectRefreshJob.sleep();
-
     downloadSourcesJob = ((BuildPathManager) MavenJdtPlugin.getDefault().getBuildpathManager()).getDownloadSourcesJob();
-    downloadSourcesJob.sleep();
-
-    oldUserSettingsFile = mavenConfiguration.getUserSettingsFile();
-    File settings = new File("settings.xml").getCanonicalFile();
-    if(settings.canRead()) {
-      String userSettingsFile = settings.getAbsolutePath();
-      mavenConfiguration.setUserSettingsFile(userSettingsFile);
-    }
-
     ArtifactRepository localRepository = MavenPlugin.getMaven().getLocalRepository();
-    if(localRepository != null) {
-      repo = new File(localRepository.getBasedir());
-    } else {
-      fail("Cannot determine local repository path");
-    }
-
-    // make sure all tests use default metadata by default
-    LifecycleMappingFactory.setUseDefaultLifecycleMappingMetadataSource(true);
-    LifecycleMappingFactory.setDefaultLifecycleMappingMetadataSource(null);
-
-    WorkspaceHelpers.cleanWorkspace();
-
-    // Create .mvn folder to prevent Maven launches in tests from using the .mvn folder of this git repo.
-    // Otherwise MavenLaunchDelegate.findMavenProjectBasedir() find this git repos .mvn folder and its content would interfer with the tests.
-    Files.createDirectories(Path.of(workspace.getRoot().getLocationURI()).resolve(".mvn"));
-
-    FilexWagon.reset();
-    HttxWagon.reset();
-    driveEvents();
+    repo = new File(localRepository.getBasedir());
   }
 
   protected void useSettings(String settings) throws IOException, CoreException {
@@ -266,22 +154,12 @@ public abstract class AbstractMavenProjectJupiterTestCase {
     mavenConfiguration.setUserSettingsFile(userSettingsFile);
   }
 
+  /**
+   * Does nothing: {@link MavenProjectTestExtension} cleans up the workspace after this and all other
+   * {@link AfterEach} methods of the test class ran. Kept for subclasses that call it.
+   */
   @AfterEach
   public void tearDown() throws Exception {
-    waitForJobsToComplete();
-    driveEvents();
-    if(!STOP_ON_FAILED_TEST) {
-      WorkspaceHelpers.cleanWorkspace();
-    }
-
-    // Restore the user settings file location
-    mavenConfiguration.setUserSettingsFile(oldUserSettingsFile);
-
-    projectRefreshJob.wakeUp();
-    setAutoBuilding(false);
-    setAutomaticallyUpdateConfiguration(false);
-    FilexWagon.reset();
-    HttxWagon.reset();
   }
 
   /**
@@ -590,7 +468,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected void waitForJobsToComplete() throws InterruptedException, CoreException {
-    waitForJobsToComplete(monitor);
+    MavenProjectHelpers.waitForJobsToComplete();
   }
 
   public static void waitForJobsToComplete(IProgressMonitor monitor) throws InterruptedException, CoreException {
@@ -765,18 +643,6 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   public static void driveEvents() {
-    Display current = Display.getCurrent();
-    if(current != null) {
-      while(current.readAndDispatch()) {
-        //process all events...
-      }
-    }
-  }
-
-  static class WaitForUserAfterFailure implements TestWatcher {
-    @Override
-    public void testFailed(ExtensionContext context, Throwable cause) {
-      waitForUserAfterFailure();
-    }
+    MavenProjectHelpers.driveEvents();
   }
 }
