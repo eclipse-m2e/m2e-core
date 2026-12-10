@@ -15,6 +15,8 @@ package org.eclipse.m2e.tests.common;
 
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.driveEvents;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.setAutoBuilding;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.setAutomaticallyUpdateConfiguration;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -30,10 +32,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.TestWatcher;
 
-import org.eclipse.core.resources.IWorkspace;
-import org.eclipse.core.resources.IWorkspaceDescription;
 import org.eclipse.core.resources.ResourcesPlugin;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionListener;
@@ -46,7 +45,6 @@ import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.IMavenConfiguration;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.internal.lifecyclemapping.LifecycleMappingFactory;
-import org.eclipse.m2e.core.internal.preferences.MavenConfigurationImpl;
 import org.eclipse.m2e.jdt.MavenJdtPlugin;
 import org.eclipse.m2e.jdt.internal.BuildPathManager;
 
@@ -153,16 +151,5 @@ public class MavenProjectTestExtension implements BeforeEachCallback, AfterEachC
         Display.getCurrent().sleep();
       }
     }
-  }
-
-  private static void setAutoBuilding(boolean autobuilding) throws CoreException {
-    IWorkspace workspace = ResourcesPlugin.getWorkspace();
-    IWorkspaceDescription description = workspace.getDescription();
-    description.setAutoBuilding(autobuilding);
-    workspace.setDescription(description);
-  }
-
-  private static void setAutomaticallyUpdateConfiguration(boolean update) {
-    ((MavenConfigurationImpl) MavenPlugin.getMavenConfiguration()).setAutomaticallyUpdateConfiguration(update);
   }
 }
