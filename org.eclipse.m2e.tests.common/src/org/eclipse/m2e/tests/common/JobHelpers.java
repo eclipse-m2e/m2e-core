@@ -222,8 +222,11 @@ public class JobHelpers {
     public static final IJobMatcher INSTANCE = new BuildJobMatcher();
 
     public boolean matches(Job job) {
+      // ValidateProjectEncoding is an InternalWorkspaceJob, not a WorkspaceJob. It adds or removes
+      // the missing encoding marker after the charset of an imported project is set.
       return (job instanceof WorkspaceJob) || job.getClass().getName().matches("(.*\\.AutoBuild.*)")
-          || job.getClass().getName().endsWith("JREUpdateJob");
+          || job.getClass().getName().endsWith("JREUpdateJob")
+          || job.getClass().getName().endsWith("ValidateProjectEncoding");
     }
 
   }
