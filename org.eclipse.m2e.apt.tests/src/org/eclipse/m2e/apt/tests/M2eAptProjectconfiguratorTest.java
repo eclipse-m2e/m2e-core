@@ -13,6 +13,9 @@
  ************************************************************************************/
 package org.eclipse.m2e.apt.tests;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+import static org.eclipse.m2e.tests.common.WorkspaceHelpers.assertNoErrors;
+import static org.eclipse.m2e.tests.common.WorkspaceHelpers.findErrorMarkers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

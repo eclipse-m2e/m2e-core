@@ -13,6 +13,11 @@
  ************************************************************************************/
 package org.eclipse.m2e.apt.tests;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.copyContent;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.setAutoBuilding;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+import static org.eclipse.m2e.tests.common.WorkspaceHelpers.assertNoErrors;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,20 +52,20 @@ import org.eclipse.m2e.apt.preferences.IPreferencesManager;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.project.IProjectConfiguration;
 import org.eclipse.m2e.core.project.IProjectConfigurationManager;
-import org.eclipse.m2e.core.project.IProjectCreationListener;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectHelpers;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.BeforeEach;
 
 @SuppressWarnings("restriction")
-abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+abstract class AbstractM2eAptProjectConfiguratorTestCase {
 	static final String COMPILER_OUTPUT_DIR = "target/generated-sources/annotations";
 	static final String PROCESSOR_OUTPUT_DIR = "target/generated-sources/apt";
 	static final String JPA_MODELGEN_VERSION = "5.6.4.Final";
 
 	@BeforeEach
 	public void setUp() throws Exception {
-		super.setUp();
 		IPreferencesManager preferencesManager = MavenJdtAptPlugin.getPreferencesManager();
 		preferencesManager.setAnnotationProcessorMode(null, AnnotationProcessingMode.jdt_apt);
 		setAutoBuilding(true);
@@ -159,9 +164,10 @@ abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenPr
 
 	}
 
-	@Override
-	protected IProject[] importProjects(String basedir, String[] pomNames, ResolverConfiguration configuration,
-			boolean skipSanityCheck, IProjectCreationListener listener) throws IOException, CoreException {
+	/**
+	 * Imports the project like {@link MavenProjectHelpers#importProject(String)}, after the auto-build is done.
+	 */
+	protected static IProject importProject(String pomLocation) throws IOException, CoreException {
 		// Avoid project import freezing because of
 		// https://github.com/eclipse-mirrors/org.eclipse.jdt.core/commit/298e47435e19b1217e5593f3c29652720857f6e1#diff-35069a9c6c893e0c29b0b97b820cff43e828fda949767f7b00a64a4b869aacafR504-R512
 		try {
@@ -170,7 +176,7 @@ abstract class AbstractM2eAptProjectConfiguratorTestCase extends AbstractMavenPr
 			// ignore
 		}
 
-		return super.importProjects(basedir, pomNames, configuration, skipSanityCheck, listener);
+		return MavenProjectHelpers.importProject(pomLocation);
 	}
 
 	protected void assertFactoryContainerContains(FactoryPath factoryPath, String artifactIdVersion) {
