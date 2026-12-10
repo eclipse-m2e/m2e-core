@@ -464,6 +464,9 @@ public class ProjectRegistryManager implements ISaveParticipant {
             newFacade = newState.getProjectFacade(pom);
           }
           if(newFacade != null) {
+            // phase 2 also runs for projects whose dependencies changed, e.g. one that was just imported, and phase 1
+            // has not flushed the caches of those: a dependency resolution Maven cached for them is out of date
+            mavenProjectCache.flushProjectArtifactsCache(newFacade.getPomFile(), newFacade.getArtifactKey());
             MavenProject mavenProject = getMavenProject(newFacade);
             if(!allProcessedPoms.contains(newFacade.getPom())) {
               // facade from workspace state that has not been refreshed yet
