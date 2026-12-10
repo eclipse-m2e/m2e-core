@@ -13,8 +13,6 @@
 
 package org.eclipse.m2e.tests.common;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -28,7 +26,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,10 +41,8 @@ import org.junit.jupiter.api.TestInfo;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IProjectDescription;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IWorkspace;
-import org.eclipse.core.resources.IWorkspaceDescription;
 import org.eclipse.core.resources.IWorkspaceRunnable;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
@@ -68,28 +63,22 @@ import org.codehaus.plexus.component.composition.CycleDetectedInComponentGraphEx
 import org.codehaus.plexus.component.repository.ComponentDescriptor;
 
 import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.model.Model;
 import org.apache.maven.wagon.Wagon;
 
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.IMavenConfiguration;
-import org.eclipse.m2e.core.embedder.MavenModelManager;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.internal.preferences.MavenConfigurationImpl;
-import org.eclipse.m2e.core.internal.project.ProjectConfigurationManager;
 import org.eclipse.m2e.core.internal.project.registry.MavenProjectFacade;
 import org.eclipse.m2e.core.internal.project.registry.ProjectRegistryRefreshJob;
 import org.eclipse.m2e.core.lifecyclemapping.model.PluginExecutionAction;
 import org.eclipse.m2e.core.project.IArchetype;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
-import org.eclipse.m2e.core.project.IMavenProjectImportResult;
 import org.eclipse.m2e.core.project.IMavenProjectRegistry;
-import org.eclipse.m2e.core.project.IProjectConfigurationManager;
 import org.eclipse.m2e.core.project.IProjectCreationListener;
 import org.eclipse.m2e.core.project.MavenProjectChangedEvent;
 import org.eclipse.m2e.core.project.MavenProjectInfo;
-import org.eclipse.m2e.core.project.MavenUpdateRequest;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
 import org.eclipse.m2e.core.ui.internal.M2EUIPluginActivator;
@@ -166,17 +155,14 @@ public abstract class AbstractMavenProjectJupiterTestCase {
    * @since 1.6.0
    */
   protected void setAutoBuilding(boolean autobuilding) throws CoreException {
-    IWorkspaceDescription description = workspace.getDescription();
-    description.setAutoBuilding(autobuilding);
-    workspace.setDescription(description);
+    MavenProjectHelpers.setAutoBuilding(autobuilding);
   }
 
   /**
    * @since 1.6.0
    */
   protected boolean isAutoBuilding() {
-    IWorkspaceDescription description = workspace.getDescription();
-    return description.isAutoBuilding();
+    return MavenProjectHelpers.isAutoBuilding();
   }
 
   /**
@@ -193,7 +179,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
    * @since 1.6.0
    */
   protected void refreshMavenProject(IProject project) {
-    MavenPlugin.getMavenProjectRegistry().refresh(new MavenUpdateRequest(project, false, false));
+    MavenProjectHelpers.refreshMavenProject(project);
   }
 
   protected void deleteProject(String projectName) throws CoreException, InterruptedException {
@@ -253,26 +239,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected IProject createProject(String projectName, InputStream pomContent) throws CoreException {
-    final IProject project = workspace.getRoot().getProject(projectName);
-
-    workspace.run(m -> {
-      project.create(m);
-
-      if(!project.isOpen()) {
-        project.open(m);
-      }
-
-      IFile pomFile = project.getFile("pom.xml");
-      if(!pomFile.exists()) {
-        try {
-          pomFile.create(pomContent, true, m);
-        } catch(CoreException ex) {
-          throw new CoreException(Status.error(ex.toString(), ex));
-        }
-      }
-    }, null);
-
-    return project;
+    return MavenProjectHelpers.createProject(projectName, pomContent);
   }
 
   protected IProject createExisting(String projectName, String projectLocation) throws IOException, CoreException {
@@ -281,35 +248,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
 
   protected IProject createExisting(String projectName, String projectLocation, boolean addNature)
       throws IOException, CoreException {
-    File dir = new File(workspace.getRoot().getLocation().toFile(), projectName);
-    if(dir.isFile()) {
-      dir = dir.getParentFile();
-    }
-    copyDir(new File(projectLocation), dir);
-
-    final IProject project = workspace.getRoot().getProject(projectName);
-
-    workspace.run(m -> {
-      if(!project.exists()) {
-        IProjectDescription projectDescription = workspace.newProjectDescription(project.getName());
-        if(addNature) {
-          projectDescription.setNatureIds(new String[] {IMavenConstants.NATURE_ID});
-        }
-        projectDescription.setLocation(null);
-        project.create(projectDescription, m);
-        project.open(IResource.NONE, m);
-      } else {
-        project.refreshLocal(IResource.DEPTH_INFINITE, m);
-      }
-      ensureDefaultCharset(project, m);
-    }, null);
-
-    // emulate behavior when autobuild was not honored by ProjectRegistryRefreshJob
-    if(!isAutoBuilding()) {
-      refreshMavenProject(project);
-    }
-
-    return project;
+    return MavenProjectHelpers.createExisting(projectName, projectLocation, addNature);
   }
 
   /**
@@ -377,66 +316,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
 
   protected IProject[] importProjects(String basedir, String[] pomNames, ResolverConfiguration configuration,
       boolean skipSanityCheck, IProjectCreationListener listener) throws IOException, CoreException {
-
-    MavenModelManager mavenModelManager = MavenPlugin.getMavenModelManager();
-    File src = new File(basedir);
-    File dst = new File(workspace.getRoot().getLocation().toFile(), src.getName());
-    copyDir(src, dst);
-
-    final List<MavenProjectInfo> projectInfos = new ArrayList<>();
-    for(String pomName : pomNames) {
-      File pomFile = new File(dst, pomName);
-      Model model = mavenModelManager.readMavenModel(pomFile);
-      MavenProjectInfo projectInfo = new MavenProjectInfo(pomName, pomFile, model, null);
-      setBasedirRename(projectInfo);
-      projectInfos.add(projectInfo);
-    }
-
-    ProjectImportConfiguration importConfiguration = new ProjectImportConfiguration(configuration);
-    List<IMavenProjectImportResult> importResults = new ArrayList<>();
-    IProjectConfigurationManager configManager = MavenPlugin.getProjectConfigurationManager();
-    workspace.run(m -> {
-      importResults.addAll(configManager.importProjects(projectInfos, importConfiguration, listener, m));
-    }, configManager.getRule(), IWorkspace.AVOID_UPDATE, monitor);
-
-    IProject[] projects = new IProject[projectInfos.size()];
-    for(int i = 0; i < projectInfos.size(); i++ ) {
-      IMavenProjectImportResult importResult = importResults.get(i);
-      assertSame(projectInfos.get(i), importResult.getMavenProjectInfo());
-      projects[i] = importResult.getProject();
-      ensureDefaultCharset(projects[i], monitor);
-      assertNotNull(projects[i], "Failed to import project " + projectInfos);
-
-      /*
-       * Sanity check: make sure they were all imported
-       */
-      if(!skipSanityCheck) {
-        Model model = projectInfos.get(i).getModel();
-        IMavenProjectRegistry mavenProjectRegistry = MavenPlugin.getMavenProjectRegistry();
-        IMavenProjectFacade facade = mavenProjectRegistry.create(projects[i], monitor);
-        if(facade == null) {
-          fail("Project " + model.getGroupId() + "-" + model.getArtifactId() + "-" + model.getVersion()
-              + " was not imported. Errors: "
-              + WorkspaceHelpers.toString(WorkspaceHelpers.findErrorMarkers(projects[i])));
-        }
-      }
-    }
-
-    return projects;
-  }
-
-  private void setBasedirRename(MavenProjectInfo projectInfo) throws IOException {
-    File workspaceRoot = workspace.getRoot().getLocation().toFile();
-    File basedir = projectInfo.getPomFile().getParentFile().getCanonicalFile();
-
-    projectInfo.setBasedirRename(
-        basedir.getParentFile().equals(workspaceRoot) ? MavenProjectInfo.RENAME_REQUIRED : MavenProjectInfo.RENAME_NO);
-  }
-
-  private static void ensureDefaultCharset(IProject project, IProgressMonitor monitor) throws CoreException {
-    if(project.getDefaultCharset(false) == null) {
-      project.setDefaultCharset("UTF-8", monitor);
-    }
+    return MavenProjectHelpers.importProjects(basedir, pomNames, configuration, skipSanityCheck, listener);
   }
 
   protected IProject importProject(String projectName, String projectLocation, ResolverConfiguration configuration)
@@ -448,23 +328,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
 
   protected IProject importProject(String projectName, String projectLocation,
       final ProjectImportConfiguration importConfiguration) throws IOException, CoreException {
-    File dir = new File(workspace.getRoot().getLocation().toFile(), projectName);
-    copyDir(new File(projectLocation), dir);
-
-    File pomFile = new File(dir, IMavenConstants.POM_FILE_NAME);
-    Model model = MavenPlugin.getMavenModelManager().readMavenModel(pomFile);
-    final MavenProjectInfo projectInfo = new MavenProjectInfo(projectName, pomFile, model, null);
-    setBasedirRename(projectInfo);
-
-    workspace.run(m -> {
-      MavenPlugin.getProjectConfigurationManager().importProjects(Collections.singleton(projectInfo),
-          importConfiguration, m);
-      IProject project = workspace.getRoot()
-          .getProject(ProjectConfigurationManager.getProjectName(importConfiguration, projectInfo.getModel()));
-      assertNotNull(project, "Failed to import project " + projectInfo);
-    }, MavenPlugin.getProjectConfigurationManager().getRule(), IWorkspace.AVOID_UPDATE, monitor);
-
-    return workspace.getRoot().getProject(projectName);
+    return MavenProjectHelpers.importProject(projectName, projectLocation, importConfiguration);
   }
 
   protected void waitForJobsToComplete() throws InterruptedException, CoreException {
@@ -472,7 +336,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   public static void waitForJobsToComplete(IProgressMonitor monitor) throws InterruptedException, CoreException {
-    JobHelpers.waitForJobsToComplete(monitor);
+    MavenProjectHelpers.waitForJobsToComplete(monitor);
   }
 
   protected IClasspathEntry[] getMavenContainerEntries(IProject project) throws JavaModelException {

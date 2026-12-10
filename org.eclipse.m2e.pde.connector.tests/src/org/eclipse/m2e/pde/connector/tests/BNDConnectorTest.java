@@ -16,6 +16,8 @@ package org.eclipse.m2e.pde.connector.tests;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.PLUGIN_NATURES;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertErrorFreeProjectWithBuildersAndNatures;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertPluginProjectExists;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
@@ -28,11 +30,12 @@ import org.eclipse.core.runtime.IPath;
 import org.eclipse.jdt.core.IClasspathEntry;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.IMavenConstants;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class BNDConnectorTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class BNDConnectorTest {
 
 	@Test
 	public void importBNDProject() throws Exception {

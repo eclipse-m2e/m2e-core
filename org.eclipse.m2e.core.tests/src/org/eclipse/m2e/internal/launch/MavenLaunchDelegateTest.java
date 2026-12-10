@@ -14,6 +14,8 @@
 
 package org.eclipse.m2e.internal.launch;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
@@ -31,13 +33,14 @@ import org.eclipse.jdt.launching.IVMInstall;
 import org.eclipse.jdt.launching.IVMInstallType;
 import org.eclipse.jdt.launching.JavaRuntime;
 import org.eclipse.m2e.actions.MavenLaunchConstants;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 @SuppressWarnings("restriction")
-public class MavenLaunchDelegateTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenLaunchDelegateTest {
 
 	// If there is a dedicated locations for m2e.launching tests one day, move it
 	// there.

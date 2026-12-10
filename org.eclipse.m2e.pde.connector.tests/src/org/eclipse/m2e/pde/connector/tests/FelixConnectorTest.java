@@ -17,6 +17,8 @@ import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.PLUGIN_NATU
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertErrorFreeProjectWithBuildersAndNatures;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.assertPluginProjectExists;
 import static org.eclipse.m2e.pde.connector.tests.TychoConnectorTest.copyHierarchyRootFiles;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProjects;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
 
 import java.io.IOException;
 import java.util.Set;
@@ -27,12 +29,13 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("restriction")
-public class FelixConnectorTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class FelixConnectorTest {
 
 	@BeforeEach
 	public void setUpBeforeClass() throws IOException {

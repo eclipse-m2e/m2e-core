@@ -12,16 +12,21 @@
  *******************************************************************************/
 package org.eclipse.m2e.jdt.tests;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+import static org.eclipse.m2e.tests.common.WorkspaceHelpers.findErrorMarkers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 
-public class TransitiveDependencyResolutionTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class TransitiveDependencyResolutionTest {
 
 	@Test
 	public void resolutionOfOlderDependencyVersionsAsTransitiveDependency() throws Exception {

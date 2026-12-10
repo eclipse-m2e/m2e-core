@@ -13,6 +13,8 @@
 
 package org.eclipse.m2e.editor.dialogs;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProjects;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
@@ -33,10 +35,11 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.TreeItem;
 
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 
 
-public class MavenModuleSelectionDialogTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenModuleSelectionDialogTest {
 
   private static final String PROJECT1 = "project1";
 

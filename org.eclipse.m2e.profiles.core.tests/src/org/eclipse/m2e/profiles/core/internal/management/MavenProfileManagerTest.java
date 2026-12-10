@@ -13,6 +13,9 @@
 
 package org.eclipse.m2e.profiles.core.internal.management;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -28,7 +31,7 @@ import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.profiles.core.internal.IProfileManager;
 import org.eclipse.m2e.profiles.core.internal.ProfileData;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -39,7 +42,8 @@ import org.osgi.util.tracker.ServiceTracker;
 
 
 @SuppressWarnings("restriction")
-public class MavenProfileManagerTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenProfileManagerTest {
 
 	private static ServiceTracker<IProfileManager, IProfileManager> profileManagerTracker;
 

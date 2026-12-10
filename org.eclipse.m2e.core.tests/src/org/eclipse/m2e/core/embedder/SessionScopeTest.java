@@ -10,6 +10,9 @@
 
 package org.eclipse.m2e.core.embedder;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.apache.maven.execution.MavenSession;
@@ -20,7 +23,7 @@ import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -33,7 +36,8 @@ import org.junit.jupiter.api.Test;
  * own ClassWorld and Guice injector with separate SessionScope instances. This can
  * cause OutOfScopeException if the SessionScope is not properly managed.
  */
-public class SessionScopeTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class SessionScopeTest {
 
   /**
    * Test that getConfiguredMojo works with projects containing .mvn folder.
