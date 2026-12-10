@@ -29,7 +29,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
-@SuppressWarnings("restriction")
 public class MavenProfileDecoratorTest extends AbstractMavenProjectJupiterTestCase {
 
   private static final String PROJECT_POM = "resources/projects/profiles/pom.xml";

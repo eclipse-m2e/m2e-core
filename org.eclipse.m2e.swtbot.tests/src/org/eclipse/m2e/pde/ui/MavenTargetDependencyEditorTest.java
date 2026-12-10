@@ -209,7 +209,6 @@ public class MavenTargetDependencyEditorTest {
 	 * when its model changes, and a cell that is edited while such an update is
 	 * still pending may lose its new value.
 	 */
-	@SuppressWarnings("restriction")
 	private void waitForUiUpdates() {
 		workbench.getDisplay().syncExec(AbstractMavenProjectJupiterTestCase::driveEvents);
 	}
