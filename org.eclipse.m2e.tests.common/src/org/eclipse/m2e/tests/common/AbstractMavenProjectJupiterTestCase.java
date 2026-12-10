@@ -13,26 +13,17 @@
 
 package org.eclipse.m2e.tests.common;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,36 +32,19 @@ import org.junit.jupiter.api.TestInfo;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IWorkspace;
-import org.eclipse.core.resources.IWorkspaceRunnable;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.NullProgressMonitor;
-import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.jdt.core.IClasspathContainer;
 import org.eclipse.jdt.core.IClasspathEntry;
-import org.eclipse.jdt.core.IJavaProject;
-import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.jdt.core.JavaModelException;
-
-import org.codehaus.plexus.PlexusContainer;
-import org.codehaus.plexus.component.composition.CycleDetectedInComponentGraphException;
-import org.codehaus.plexus.component.repository.ComponentDescriptor;
-
-import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.wagon.Wagon;
 
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.IMavenConfiguration;
-import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
-import org.eclipse.m2e.core.internal.preferences.MavenConfigurationImpl;
-import org.eclipse.m2e.core.internal.project.registry.MavenProjectFacade;
 import org.eclipse.m2e.core.internal.project.registry.ProjectRegistryRefreshJob;
 import org.eclipse.m2e.core.lifecyclemapping.model.PluginExecutionAction;
 import org.eclipse.m2e.core.project.IArchetype;
@@ -78,10 +52,8 @@ import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.project.IMavenProjectRegistry;
 import org.eclipse.m2e.core.project.IProjectCreationListener;
 import org.eclipse.m2e.core.project.MavenProjectChangedEvent;
-import org.eclipse.m2e.core.project.MavenProjectInfo;
 import org.eclipse.m2e.core.project.ProjectImportConfiguration;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
-import org.eclipse.m2e.core.ui.internal.M2EUIPluginActivator;
 import org.eclipse.m2e.jdt.MavenJdtPlugin;
 import org.eclipse.m2e.jdt.internal.BuildPathManager;
 
@@ -99,9 +71,9 @@ public abstract class AbstractMavenProjectJupiterTestCase {
 
   protected static final boolean STOP_ON_FAILED_TEST = MavenProjectTestExtension.STOP_ON_FAILED_TEST;
 
-  public static final int DELETE_RETRY_COUNT = 10;
+  public static final int DELETE_RETRY_COUNT = MavenProjectHelpers.DELETE_RETRY_COUNT;
 
-  public static final long DELETE_RETRY_DELAY = 6000L;
+  public static final long DELETE_RETRY_DELAY = MavenProjectHelpers.DELETE_RETRY_DELAY;
 
   protected static final IProgressMonitor monitor = MavenProjectHelpers.monitor;
 
@@ -134,13 +106,11 @@ public abstract class AbstractMavenProjectJupiterTestCase {
     mavenConfiguration = MavenPlugin.getMavenConfiguration();
     projectRefreshJob = MavenPluginActivator.getDefault().getProjectManagerRefreshJob();
     downloadSourcesJob = ((BuildPathManager) MavenJdtPlugin.getDefault().getBuildpathManager()).getDownloadSourcesJob();
-    ArtifactRepository localRepository = MavenPlugin.getMaven().getLocalRepository();
-    repo = new File(localRepository.getBasedir());
+    repo = MavenProjectHelpers.getLocalRepository();
   }
 
   protected void useSettings(String settings) throws IOException, CoreException {
-    String userSettingsFile = new File(settings).getCanonicalFile().getAbsolutePath();
-    mavenConfiguration.setUserSettingsFile(userSettingsFile);
+    MavenProjectHelpers.useSettings(settings);
   }
 
   /**
@@ -169,7 +139,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
    * @since 1.6.0
    */
   protected void setAutomaticallyUpdateConfiguration(boolean update) {
-    ((MavenConfigurationImpl) mavenConfiguration).setAutomaticallyUpdateConfiguration(update);
+    MavenProjectHelpers.setAutomaticallyUpdateConfiguration(update);
   }
 
   /**
@@ -183,53 +153,12 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected void deleteProject(String projectName) throws CoreException, InterruptedException {
-    IProject project = workspace.getRoot().getProject(projectName);
-
-    deleteProject(project);
+    MavenProjectHelpers.deleteProject(projectName);
   }
 
   protected void deleteProject(IProject project) throws InterruptedException, CoreException {
-    Exception cause = null;
-    for(int i = 0; i < DELETE_RETRY_COUNT; i++ ) {
-      try {
-        doDeleteProject(project);
-      } catch(InterruptedException | OperationCanceledException e) {
-        throw e;
-      } catch(Exception e) {
-        cause = e;
-        Thread.sleep(DELETE_RETRY_DELAY);
-        continue;
-      }
-
-      // all clear
-      return;
-    }
-
-    // must be a timeout
-    throw new CoreException(Status.error("Could not delete project", cause));
+    MavenProjectHelpers.deleteProject(project);
   }
-
-  private void doDeleteProject(final IProject project) throws CoreException, InterruptedException {
-    waitForJobsToComplete(monitor);
-
-    workspace.run(new IWorkspaceRunnable() {
-      public void run(IProgressMonitor monitor) throws CoreException {
-        if(project.exists()) {
-          deleteMember(".classpath", project, monitor);
-          deleteMember(".project", project, monitor);
-          project.delete(false, true, monitor);
-        }
-      }
-
-      private void deleteMember(String name, final IProject project, IProgressMonitor monitor) throws CoreException {
-        IResource member = project.findMember(name);
-        if(member != null && member.exists()) {
-          member.delete(true, monitor);
-        }
-      }
-    }, new NullProgressMonitor());
-  }
-
   protected IProject createProject(String projectName, final String pomResource) throws CoreException {
     try (InputStream is = new FileInputStream(pomResource)) {
       return createProject(projectName, is);
@@ -340,9 +269,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected IClasspathEntry[] getMavenContainerEntries(IProject project) throws JavaModelException {
-    IJavaProject javaProject = JavaCore.create(project);
-    IClasspathContainer container = BuildPathManager.getMaven2ClasspathContainer(javaProject);
-    return container.getClasspathEntries();
+    return MavenProjectHelpers.getMavenContainerEntries(project);
   }
 
   protected static String toString(IMarker[] markers) {
@@ -354,52 +281,20 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected void copyContent(IProject project, String from, String to) throws Exception {
-    copyContent(project, project.getFile(from).getContents(), to, true);
+    MavenProjectHelpers.copyContent(project, from, to);
   }
 
   protected void copyContent(IProject project, String from, String to, boolean waitForJobsToComplete) throws Exception {
-    copyContent(project, project.getFile(from).getContents(), to, waitForJobsToComplete);
+    MavenProjectHelpers.copyContent(project, from, to, waitForJobsToComplete);
   }
 
   protected void copyContent(IProject project, File from, String to) throws Exception {
-    copyContent(project, new FileInputStream(from), to, true);
+    MavenProjectHelpers.copyContent(project, from, to);
   }
 
   protected static <T> T withDefaultLifecycleMapping(PluginExecutionAction defaultAction, Callable<T> action)
       throws Exception {
-    IMavenConfiguration configuration = MavenPlugin.getMavenConfiguration();
-    PluginExecutionAction oldvalue = configuration.getDefaultMojoExecutionAction();
-    try {
-      configuration.setDefaultMojoExecutionAction(defaultAction);
-      return action.call();
-    } finally {
-      configuration.setDefaultMojoExecutionAction(oldvalue);
-    }
-  }
-
-  /**
-   * closes contents stream
-   */
-  private void copyContent(IProject project, InputStream contents, String to, boolean waitForJobsToComplete)
-      throws CoreException, IOException, InterruptedException {
-    IFile file;
-    try {
-      file = project.getFile(to);
-      if(!file.exists()) {
-        file.create(contents, IResource.FORCE, monitor);
-      } else {
-        file.setContents(contents, IResource.FORCE, monitor);
-      }
-    } finally {
-      contents.close();
-    }
-    if(waitForJobsToComplete) {
-      // emulate behavior when autobuild was not honored by ProjectRegistryRefreshJob
-      if(!isAutoBuilding() && file.getParent().getType() == IResource.PROJECT && "pom.xml".equals(file.getName())) {
-        refreshMavenProject(project);
-      }
-      waitForJobsToComplete();
-    }
+    return MavenProjectHelpers.withDefaultLifecycleMapping(defaultAction, action);
   }
 
   public static void copyDir(File src, File dst) throws IOException {
@@ -423,7 +318,7 @@ public abstract class AbstractMavenProjectJupiterTestCase {
   }
 
   protected static void assertMavenNature(IProject project) throws CoreException {
-    assertTrue(project.hasNature(IMavenConstants.NATURE_ID), "project " + project.getName() + " has no maven nature");
+    MavenProjectHelpers.assertMavenNature(project);
   }
 
   /**
@@ -432,58 +327,21 @@ public abstract class AbstractMavenProjectJupiterTestCase {
    * @since 1.6.0
    */
   protected static Set<IProject> getProjectsFromEvents(Collection<MavenProjectChangedEvent> events) {
-    Set<IProject> projects = new HashSet<>();
-    for(MavenProjectChangedEvent event : events) {
-      projects.add(event.getSource().getProject());
-    }
-    return projects;
+    return MavenProjectHelpers.getProjectsFromEvents(events);
   }
 
   protected void injectRedirectingWagons() throws Exception {
-    injectWagon(FilexWagon.class, FilexWagon.PROTOCOL);
-    injectWagon(HttxWagon.class, HttxWagon.PROTOCOL);
-  }
-
-  private void injectWagon(Class<? extends Wagon> wagonClass, String wagonRoleHint)
-      throws CoreException, CycleDetectedInComponentGraphException {
-    PlexusContainer container = MavenPlugin.getMaven().lookup(PlexusContainer.class);
-    if(container.getContainerRealm().getResource(wagonClass.getName().replace('.', '/') + ".class") == null) {
-      container.getContainerRealm().importFrom(wagonClass.getClassLoader(), wagonClass.getName());
-      ComponentDescriptor<Wagon> descriptor = new ComponentDescriptor<>();
-      descriptor.setRealm(container.getContainerRealm());
-      descriptor.setRoleClass(Wagon.class);
-      descriptor.setImplementationClass(wagonClass);
-      descriptor.setRoleHint(wagonRoleHint);
-      descriptor.setInstantiationStrategy("per-lookup");
-      container.addComponentDescriptor(descriptor);
-    }
+    MavenProjectHelpers.injectRedirectingWagons();
   }
 
   protected Collection<IProject> createProjectsFromArchetype(final String projectName, final IArchetype archetype,
       final IPath location) throws CoreException {
-    return createProjectsFromArchetype(projectName, archetype, Map.of(), location);
+    return MavenProjectHelpers.createProjectsFromArchetype(projectName, archetype, location);
   }
 
   protected Collection<IProject> createProjectsFromArchetype(final String projectName, final IArchetype archetype,
       Map<String, String> properties, final IPath location) throws CoreException {
-    List<IProject> eclipseProjects = new ArrayList<>();
-    workspace.run((IWorkspaceRunnable) m -> {
-      Collection<MavenProjectInfo> projects = M2EUIPluginActivator.getDefault().getArchetypePlugin().getGenerator()
-          .createArchetypeProjects(location, archetype, //
-              projectName, projectName, "0.0.1-SNAPSHOT", "test", //
-              properties, monitor);
-      MavenPlugin.getProjectConfigurationManager()
-          .importProjects(projects, new ProjectImportConfiguration(), null, monitor).stream()
-          .filter(r -> r.getProject() != null && r.getProject().exists()).map(r -> r.getProject())
-          .forEach(eclipseProjects::add);
-
-    }, MavenPlugin.getProjectConfigurationManager().getRule(), IWorkspace.AVOID_UPDATE, monitor);
-    try {
-      waitForJobsToComplete();
-    } catch(InterruptedException e) {
-      fail("Interrupted");
-    }
-    return eclipseProjects;
+    return MavenProjectHelpers.createProjectsFromArchetype(projectName, archetype, properties, location);
   }
 
   /**
@@ -491,19 +349,11 @@ public abstract class AbstractMavenProjectJupiterTestCase {
    * workspace state and reading it back after workspace restart.
    */
   protected void deserializeFromWorkspaceState(final IMavenProjectFacade projectFacade) throws IllegalAccessException {
-    // pretend it was deserialized from workspace state
-    for(Field field : projectFacade.getClass().getDeclaredFields()) {
-      if(Modifier.isTransient(field.getModifiers())) {
-        field.setAccessible(true);
-        field.set(projectFacade, null);
-      }
-    }
-    MavenPluginActivator.getDefault().getMavenProjectManagerImpl().putMavenProject((MavenProjectFacade) projectFacade,
-        null);
+    MavenProjectHelpers.deserializeFromWorkspaceState(projectFacade);
   }
 
   public static Set<IFile> getPomFiles(IProject... projects) {
-    return Stream.of(projects).map(p -> p.getFile(IMavenConstants.POM_FILE_NAME)).collect(Collectors.toSet());
+    return MavenProjectHelpers.getPomFiles(projects);
   }
 
   public static void driveEvents() {
