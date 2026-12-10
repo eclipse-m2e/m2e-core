@@ -10,6 +10,10 @@
 
 package org.eclipse.m2e.jdt.tests;
 
+import static org.eclipse.m2e.tests.common.FileHelpers.copyDir;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.refreshMavenProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -32,7 +36,7 @@ import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.ui.internal.project.MavenProjectConfigurator;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.eclipse.m2e.tests.common.FileHelpers;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportJob;
 import org.eclipse.ui.wizards.datatransfer.ProjectConfigurator;
@@ -43,12 +47,12 @@ import org.junit.jupiter.api.Test;
 
 
 @SuppressWarnings("restriction")
-public class ImportJavaProjectTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class ImportJavaProjectTest {
 
   private File parentproject;
 
-  @Override
-@BeforeEach
+  @BeforeEach
   public void setUp() throws IOException {
     parentproject = createProjectDirectory("projects/parentproject", "parentproject");
   }
@@ -66,8 +70,7 @@ public class ImportJavaProjectTest extends AbstractMavenProjectJupiterTestCase {
     return file;
   }
 
-  @Override
-@AfterEach
+  @AfterEach
   public void tearDown() throws IOException {
     FileHelpers.deleteDirectory(this.parentproject.getParentFile());
   }

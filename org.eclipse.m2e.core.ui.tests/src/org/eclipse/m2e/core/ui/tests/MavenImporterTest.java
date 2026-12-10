@@ -10,6 +10,11 @@
 
 package org.eclipse.m2e.core.ui.tests;
 
+import static org.eclipse.m2e.tests.common.FileHelpers.copyDir;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.refreshMavenProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,7 +32,7 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.ui.internal.project.MavenProjectConfigurator;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.eclipse.ui.internal.wizards.datatransfer.SmartImportJob;
 import org.eclipse.ui.wizards.datatransfer.ProjectConfigurator;
 import org.junit.jupiter.api.AfterEach;
@@ -37,11 +42,11 @@ import org.junit.jupiter.api.Test;
 
 
 @SuppressWarnings("restriction")
-public class MavenImporterTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenImporterTest {
 
   private File projectDirectory;
 
-  @Override
   @BeforeEach
   public void setUp() throws IOException {
     projectDirectory = new File(Files.createTempDirectory("m2e-tests").toFile(), "example1");
@@ -55,7 +60,6 @@ public class MavenImporterTest extends AbstractMavenProjectJupiterTestCase {
     new File(projectDirectory, "module1/.classpath").delete();
   }
 
-  @Override
   @AfterEach
   public void tearDown() throws IOException {
     FileUtils.deleteDirectory(this.projectDirectory.getParentFile());
