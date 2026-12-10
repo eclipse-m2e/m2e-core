@@ -13,6 +13,7 @@
 
 package org.eclipse.m2e.editor;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProjects;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,13 +33,14 @@ import org.eclipse.ui.part.FileEditorInput;
 
 import org.eclipse.m2e.core.project.ResolverConfiguration;
 import org.eclipse.m2e.core.ui.internal.actions.OpenPomAction;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 
 
 /**
  * @author atanasenko
  */
-public class MavenPomEditorDirtyTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenPomEditorDirtyTest {
 
   @Test
   public void test358656_dirtyStateAfterFSModification() throws Exception {

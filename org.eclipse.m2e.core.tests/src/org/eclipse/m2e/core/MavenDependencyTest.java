@@ -10,6 +10,10 @@
 
 package org.eclipse.m2e.core;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
+
 import java.util.List;
 import java.util.Set;
 
@@ -19,12 +23,13 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.m2e.core.embedder.ArtifactRef;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class MavenDependencyTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class MavenDependencyTest {
 
     @AfterEach
     public void clearWorkspace() throws Exception {

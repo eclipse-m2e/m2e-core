@@ -13,6 +13,9 @@
 
 package org.eclipse.m2e.core.internal.project;
 
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.createExisting;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,11 +24,12 @@ import java.io.IOException;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.m2e.core.internal.MavenPluginActivator;
 import org.eclipse.m2e.core.internal.project.registry.MavenProjectManager;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.junit.jupiter.api.Test;
 
 
-public class WorkspaceStateWriterTest extends AbstractMavenProjectJupiterTestCase {
+@MavenProjectTest
+public class WorkspaceStateWriterTest {
 
   @Test
   public void checkThatWorkspaceStateFileIsCreated() throws IOException, CoreException, InterruptedException {
