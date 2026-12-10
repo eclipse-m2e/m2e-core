@@ -41,7 +41,6 @@ import org.osgi.framework.FrameworkUtil;
 import org.osgi.util.tracker.ServiceTracker;
 
 
-@SuppressWarnings("restriction")
 @MavenProjectTest
 public class MavenProfileManagerTest {
 
