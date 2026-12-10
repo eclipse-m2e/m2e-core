@@ -349,13 +349,16 @@ public class MavenTargetDependencyEditorTest {
 	@Test
 	public void testEditCellsDirectly() throws Exception {
 		SWTBotTable table = robot.table();
-		table.click(0, 0);
-		robot.text("com.fasterxml.jackson.core").setText("a");
-		table.click(1, 1);
-		robot.text("jackson-core").setText("b");
-		table.click(2, 2);
-		robot.text("2.14.1").setText("c");
+		assertEquals(table.cell(0, 0), "com.fasterxml.jackson.core");
+		assertEquals(table.cell(1, 1), "jackson-core");
+		assertEquals(table.cell(2, 2), "2.14.1");
+
+		editCell(table, 0, 0, "a");
+		editCell(table, 1, 1, "b");
+		editCell(table, 2, 2, "c");
+		waitForUiUpdates();
 		table.click(0, 0); // Close cell editor
+		waitForUiUpdates();
 
 		assertEquals(table.cell(0, 0), "a");
 		assertEquals(table.cell(1, 1), "b");
