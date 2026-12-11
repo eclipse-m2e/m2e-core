@@ -22,7 +22,7 @@ import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.m2e.pde.target.MavenTargetLocation;
 import org.eclipse.m2e.pde.target.MavenTargetLocationFactory;
 import org.eclipse.m2e.pde.ui.target.editor.MavenTargetLocationWizard;
-import org.eclipse.m2e.tests.common.AbstractMavenProjectJupiterTestCase;
+import org.eclipse.m2e.tests.common.MavenProjectHelpers;
 import org.eclipse.swt.dnd.Clipboard;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
@@ -210,7 +210,7 @@ public class MavenTargetDependencyEditorTest {
 	 * still pending may lose its new value.
 	 */
 	private void waitForUiUpdates() {
-		workbench.getDisplay().syncExec(AbstractMavenProjectJupiterTestCase::driveEvents);
+		workbench.getDisplay().syncExec(MavenProjectHelpers::driveEvents);
 	}
 
 	/**

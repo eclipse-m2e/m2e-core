@@ -168,12 +168,12 @@ If your binary output changes but the version was already bumped, add a note to 
 ### Testing
 
 All tests run inside a live Eclipse workbench (Tycho Surefire UI harness).
-Tests use JUnit Jupiter. Test classes extend `AbstractMavenProjectJupiterTestCase` from `org.eclipse.m2e.tests.common`.
+Tests use JUnit Jupiter. Test classes are annotated with `@MavenProjectTest` from `org.eclipse.m2e.tests.common`, which prepares a clean workspace before each test and cleans it up afterwards. Add `@RequireMavenExecutionContext` to run the tests inside a Maven execution context.
 
-Key helpers inherited from the base class:
+Key helpers, statically imported from `MavenProjectHelpers` (lifecycle mapping helpers are in `LifecycleMappingHelpers`, marker assertions in `WorkspaceHelpers`):
 - `importProject("resources/projects/my-project/pom.xml")` — imports a Maven project from the test bundle's `resources/` folder into the test workspace.
 - `waitForJobsToComplete(monitor)` — waits for all background Eclipse jobs to finish before asserting results.
-- `monitor` field — a pre-created `IProgressMonitor`.
+- `monitor` — a pre-created `IProgressMonitor`.
 
 Test Maven projects live under `resources/projects/` inside the test bundle directory.
 
