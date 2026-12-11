@@ -12,40 +12,20 @@
  *******************************************************************************/
 package org.eclipse.m2e.pde.connector;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
-import org.apache.maven.project.MavenProject;
 import org.eclipse.core.resources.ICommand;
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
-import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IProjectDescription;
 import org.eclipse.core.resources.IResource;
-import org.eclipse.core.resources.WorkspaceJob;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
-import org.eclipse.core.runtime.IStatus;
-import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubMonitor;
-import org.eclipse.jdt.core.IClasspathEntry;
-import org.eclipse.jdt.core.IJavaProject;
-import org.eclipse.jdt.core.JavaCore;
-import org.eclipse.m2e.core.MavenPlugin;
-import org.eclipse.m2e.core.project.IMavenProjectFacade;
-import org.eclipse.m2e.core.project.MavenProjectUtils;
 import org.eclipse.m2e.core.project.configurator.AbstractProjectConfigurator;
-import org.eclipse.pde.core.build.IBuildEntry;
-import org.eclipse.pde.core.build.IBuildModel;
-import org.eclipse.pde.core.plugin.IPluginModelBase;
-import org.eclipse.pde.core.plugin.PluginRegistry;
 import org.eclipse.pde.core.project.IBundleProjectDescription;
 
 public class PDEProjectHelper {
@@ -53,114 +33,7 @@ public class PDEProjectHelper {
 	private static final String PDE_PLUGIN_NATURE = IBundleProjectDescription.PLUGIN_NATURE;
 	private static final String PDE_FEATURE_NATURE = "org.eclipse.pde.FeatureNature";
 
-	private static AtomicBoolean isListeningForPluginModelChanges = new AtomicBoolean(false);
-
-	private static final Set<IProject> PROJECTS_FOR_UPDATE_CLASSPATH = ConcurrentHashMap.newKeySet();
-
 	private PDEProjectHelper() {
-	}
-
-	@SuppressWarnings("restriction")
-	private static final org.eclipse.pde.internal.core.IPluginModelListener CLASSPATH_UPDATER = delta -> {
-		PROJECTS_FOR_UPDATE_CLASSPATH.removeIf(project -> {
-			IPluginModelBase model = PluginRegistry.findModel(project);
-			if (model != null) {
-				WorkspaceJob job = new WorkspaceJob("Updating classpath") {
-					@Override
-					public IStatus runInWorkspace(IProgressMonitor monitor) throws CoreException {
-						setClasspath(project, model, monitor);
-						return Status.OK_STATUS;
-					}
-				};
-				// run after m2e has finished configuring the project, not concurrently
-				job.setRule(MavenPlugin.getProjectConfigurationManager().getRule());
-				job.schedule();
-				return true;
-			}
-			return false;
-		});
-	};
-
-	static void configurePDEBundleProject(IProject project, MavenProject mavenProject, IProgressMonitor monitor)
-			throws CoreException {
-		// see org.eclipse.pde.internal.ui.wizards.plugin.NewProjectCreationOperation
-
-		if (!project.hasNature(PDE_PLUGIN_NATURE)) {
-			AbstractProjectConfigurator.addNature(project, PDE_PLUGIN_NATURE, null);
-		}
-
-		if (!project.hasNature(JavaCore.NATURE_ID)) {
-			AbstractProjectConfigurator.addNature(project, JavaCore.NATURE_ID, null);
-		}
-
-		// PDE can't handle default JDT classpath
-		IJavaProject javaProject = JavaCore.create(project);
-		javaProject.setOutputLocation(getOutputLocation(project, mavenProject, monitor), monitor);
-
-		// see org.eclipse.pde.internal.ui.wizards.tools.UpdateClasspathJob
-		// PDE populates the model cache lazily from WorkspacePluginModelManager.visit()
-		// ResourceChangeListenter
-		// That means the model may be available or not at this point in the lifecycle.
-		// If it is, update its classpath right away.
-		// If not add the project to the list to be updated later based on model change
-		// events.
-		IPluginModelBase model = PluginRegistry.findModel(project);
-		if (model != null) {
-			setClasspath(project, model, monitor);
-		} else {
-			addProjectForUpdateClasspath(project);
-		}
-	}
-
-	static void configurePDEFeatureProject(IMavenProjectFacade projectFacade, IProgressMonitor monitor)
-			throws CoreException {
-		IProject project = projectFacade.getProject();
-		if (project != null) {
-			// see
-			// org.eclipse.pde.internal.ui.wizards.feature.AbstractCreateFeatureOperation
-			if (!project.hasNature(PDE_FEATURE_NATURE)) {
-				AbstractProjectConfigurator.addNature(project, PDE_FEATURE_NATURE, monitor);
-			}
-		}
-	}
-
-	@SuppressWarnings("restriction")
-	private static void addProjectForUpdateClasspath(IProject project) {
-		PROJECTS_FOR_UPDATE_CLASSPATH.add(project);
-		if (isListeningForPluginModelChanges.compareAndSet(false, true)) {
-			org.eclipse.pde.internal.core.PDECore pdeCore = org.eclipse.pde.internal.core.PDECore.getDefault();
-			pdeCore.getModelManager().addPluginModelListener(CLASSPATH_UPDATER);
-		}
-	}
-
-	private static IPath getOutputLocation(IProject project, MavenProject mavenProject, IProgressMonitor m)
-			throws CoreException {
-		SubMonitor monitor = SubMonitor.convert(m, 2);
-		IPath outputFolderPath = getDefaultLibraryOutputFolder(project, monitor.split(1));
-		if (outputFolderPath == null) {
-			File outputDirectory = new File(mavenProject.getBuild().getOutputDirectory());
-			outputDirectory.mkdirs();
-			outputFolderPath = MavenProjectUtils.getProjectRelativePath(project, outputDirectory.toString());
-		}
-		IFolder folder = project.getFolder(outputFolderPath);
-		folder.refreshLocal(IResource.DEPTH_INFINITE, monitor.split(1));
-		return folder.getFullPath();
-	}
-
-	@SuppressWarnings("restriction")
-	private static IPath getDefaultLibraryOutputFolder(IProject project, IProgressMonitor monitor)
-			throws CoreException {
-		IFile buildProperties = org.eclipse.pde.internal.core.project.PDEProject.getBuildProperties(project);
-		if (buildProperties.exists()) {
-			IBuildModel model = new org.eclipse.pde.internal.core.build.WorkspaceBuildModel(buildProperties);
-			model.load();
-			monitor.done();
-			IBuildEntry entry = model.getBuild().getEntry("output." + ".");
-			if (entry != null) {
-				return IPath.forPosix(entry.getTokens()[0]);
-			}
-		}
-		return null;
 	}
 
 	static void addPDENature(IProject project, IPath manifestPath, IProgressMonitor monitor) throws CoreException {
@@ -193,62 +66,4 @@ public class PDEProjectHelper {
 		org.eclipse.pde.internal.core.project.PDEProject.setBundleRoot(project, bundleRoot);
 	}
 
-	/**
-	 * Returns bundle manifest as known to PDE project metadata. Returned file may
-	 * not exist in the workspace or on the filesystem. Never returns null.
-	 */
-	@SuppressWarnings("restriction")
-	private static IFile getBundleManifest(IProject project) {
-		// PDE API is very inconvenient, lets use internal classes instead
-		IContainer metaInf = org.eclipse.pde.internal.core.project.PDEProject.getBundleRoot(project);
-		return (metaInf == null || metaInf instanceof IProject ? project : metaInf)
-				.getFile(org.eclipse.pde.internal.core.ICoreConstants.MANIFEST_PATH);
-	}
-
-	private static void setClasspath(IProject project, IPluginModelBase model, IProgressMonitor monitor)
-			throws CoreException {
-		IJavaProject javaProject = JavaCore.create(project);
-		// JDT's default classpath has the project itself as source folder, which
-		// overlaps with the source folders of the plug-in
-		IClasspathEntry[] rawClasspath = javaProject.getRawClasspath();
-		IClasspathEntry[] withoutProjectSource = Arrays.stream(rawClasspath)
-				.filter(e -> !(e.getEntryKind() == IClasspathEntry.CPE_SOURCE
-						&& e.getPath().equals(project.getFullPath())))
-				.toArray(IClasspathEntry[]::new);
-		if (withoutProjectSource.length != rawClasspath.length) {
-			javaProject.setRawClasspath(withoutProjectSource, null);
-		}
-		// Like PDE's own classpath updates, keep the existing entries, e.g. the Maven
-		// classpath container, and only update the ones PDE manages
-		@SuppressWarnings("restriction")
-		IClasspathEntry[] entries = org.eclipse.pde.internal.core.ClasspathComputer.getClasspath(project, model, null,
-				false, true);
-		javaProject.setRawClasspath(entries, null);
-		// workaround PDE sloppy model management during the first multimodule project
-		// import in eclipse session
-		// 1. m2e creates all modules as simple workspace projects without JDT or PDE
-		// natures
-		// 2. first call to
-		// org.eclipse.pde.internal.core.PluginModelManager.initializeTable() reads all
-		// workspace
-		// projects regardless of their natures (see
-		// https://bugs.eclipse.org/bugs/show_bug.cgi?id=319268)
-		// 3. going through all projects one by one
-		// 3.1. m2e enables JDE and PDE natures and adds PDE classpath container
-		// 3.2. org.eclipse.pde.internal.core.PDEClasspathContainer.addProjectEntry
-		// ignores all project's dependencies
-		// that do not have JAVA nature. at this point PDE classpath is missing some/all
-		// workspace dependencies.
-		// 4. PDE does not re-resolve classpath when dependencies get JAVA nature
-		// enabled
-
-		// as a workaround, touch project bundle manifests to force PDE re-read the
-		// model, re-resolve dependencies
-		// and recalculate PDE classpath
-
-		IFile manifest = getBundleManifest(project);
-		if (manifest.isAccessible()) {
-			manifest.touch(monitor);
-		}
-	}
 }
