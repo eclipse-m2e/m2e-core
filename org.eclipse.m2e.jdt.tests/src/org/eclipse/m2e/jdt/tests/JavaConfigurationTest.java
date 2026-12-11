@@ -18,6 +18,7 @@ import static org.eclipse.m2e.tests.common.MavenProjectHelpers.setAutomaticallyU
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -269,6 +270,17 @@ public class JavaConfigurationTest {
 		assertEquals(Set.of("/core/src/test/java", "/core/src/test/resources",
 				"/core/.._app_src_main_java"),
 				Set.copyOf(testEntryPaths));
+	}
+
+	@Test
+	public void testDontUseCompactOnJava8() throws CoreException, IOException, InterruptedException {
+		IJavaProject project = importResourceProject("/projects/java8/pom.xml");
+
+		for (IClasspathEntry entry : project.getRawClasspath()) {
+			if (IClasspathEntry.CPE_CONTAINER == entry.getEntryKind()) {
+				assertFalse(entry.getPath().toOSString().contains("compact"));
+			}
+		}
 	}
 	// --- utility methods ---
 
