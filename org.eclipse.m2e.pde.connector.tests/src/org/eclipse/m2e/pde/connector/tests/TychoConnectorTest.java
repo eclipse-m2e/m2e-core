@@ -48,6 +48,7 @@ import org.eclipse.jdt.core.IJavaProject;
 import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.project.ResolverConfiguration;
+import org.eclipse.m2e.jdt.IClasspathManager;
 import org.eclipse.m2e.tests.common.MavenProjectTest;
 import org.eclipse.m2e.tests.common.WorkspaceHelpers;
 import org.eclipse.pde.core.plugin.IPluginModelBase;
@@ -63,11 +64,13 @@ import org.junit.jupiter.api.Test;
 @MavenProjectTest
 public class TychoConnectorTest {
 
-	static final Set<String> PLUGIN_NATURES = Set.of(IBundleProjectDescription.PLUGIN_NATURE, JavaCore.NATURE_ID, IMavenConstants.NATURE_ID);
-	static final Set<String> PLUGIN_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID, PluginProject.SCHEMA_BUILDER_ID,
-			JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
-	static final Set<String> PLUGIN_WITH_DS_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID, PluginProject.SCHEMA_BUILDER_ID,
-			"org.eclipse.pde.ds.core.builder", JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
+	static final Set<String> PLUGIN_NATURES = Set.of(IBundleProjectDescription.PLUGIN_NATURE, JavaCore.NATURE_ID,
+			IMavenConstants.NATURE_ID);
+	static final Set<String> PLUGIN_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID,
+			PluginProject.SCHEMA_BUILDER_ID, JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
+	static final Set<String> PLUGIN_WITH_DS_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID,
+			PluginProject.SCHEMA_BUILDER_ID, "org.eclipse.pde.ds.core.builder", JavaCore.BUILDER_ID,
+			IMavenConstants.BUILDER_ID);
 	static final Set<String> FEATURE_NATURES = Set.of(FeatureProject.NATURE, IMavenConstants.NATURE_ID);
 	static final Set<String> FEATURE_BUILDERS = Set.of(FeatureProject.BUILDER_ID, IMavenConstants.BUILDER_ID);
 
@@ -81,6 +84,14 @@ public class TychoConnectorTest {
 		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_BUILDERS);
 		assertPluginProjectExists(project, "pde.tycho.plugin");
 		assertClasspathContainer(project);
+	}
+
+	@Test
+	public void ignoreConfiguredPluginProject() throws IOException, CoreException {
+		IProject project = importTychoProject("pde.plugin/pom.xml");
+		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_BUILDERS);
+		assertPluginProjectExists(project, "pde.plugin");
+		assertNoMavenClasspathContainer(project);
 	}
 
 	@Test
@@ -117,7 +128,7 @@ public class TychoConnectorTest {
 			project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		}
 		project.getWorkspace().removeResourceChangeListener(listener);
-		
+
 		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_WITH_DS_BUILDERS);
 		assertPluginProjectExists(project, "pde.tycho.plugin.with.ds");
 		IEclipsePreferences dsNode = new ProjectScope(project).getNode("org.eclipse.pde.ds.annotations");
@@ -182,15 +193,22 @@ public class TychoConnectorTest {
 		assertEquals(expectedBSN, model.getPluginBase().getId());
 	}
 
-	void assertClasspathContainer(IProject project) throws CoreException {
+	private static void assertNoMavenClasspathContainer(IProject project) throws CoreException {
+		assertMavenClasspathContainerExistance(project, false);
+	}
+
+	private static void assertClasspathContainer(IProject project) throws CoreException {
+		assertMavenClasspathContainerExistance(project, true);
+	}
+
+	private static void assertMavenClasspathContainerExistance(IProject project, boolean expectExists)
+			throws CoreException {
 		IJavaProject javaProject = JavaCore.create(project);
 		IClasspathEntry[] entries = javaProject.getRawClasspath();
-		for (IClasspathEntry entry : entries) {
-			if ("org.eclipse.m2e.MAVEN2_CLASSPATH_CONTAINER".equals(entry.getPath().toString())) {
-				return;
-			}
+		if (Arrays.stream(entries).map(IClasspathEntry::getPath).map(IPath::toString)
+				.anyMatch(IClasspathManager.CONTAINER_ID::equals) != expectExists) {
+			fail("M2EClasspath Container " + (expectExists ? "not " : "") + "found! ("
+					+ Arrays.stream(entries).map(String::valueOf).collect(Collectors.joining(", ")));
 		}
-		fail("M2EClasspath Container not found! ("
-				+ Arrays.stream(entries).map(String::valueOf).collect(Collectors.joining(", ")));
 	}
 }
