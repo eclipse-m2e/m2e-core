@@ -124,7 +124,8 @@ public abstract class AbstractJavaProjectConfigurator extends AbstractProjectCon
 
     for(IExecutionEnvironment ee : JavaRuntime.getExecutionEnvironmentsManager().getExecutionEnvironments()) {
       String eeId = ee.getId();
-      if(supportedExecutionEnvironmentTypes.stream().noneMatch(eeId::startsWith)) {
+      if(supportedExecutionEnvironmentTypes.stream().noneMatch(eeId::startsWith)
+          || eeId.matches("JavaSE/compact\\d-1.8")) {
         continue;
       }
       Map<String, String> complianceOptions = ee.getComplianceOptions();
