@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -644,5 +645,26 @@ public final class MavenProjectHelpers {
         //process all events...
       }
     }
+  }
+
+  /**
+   * Processes UI events until the condition is met or the timeout expires. Must be called from the UI thread.
+   *
+   * @return whether the condition was met
+   */
+  public static boolean waitForCondition(Display display, long timeoutMillis, BooleanSupplier condition) {
+    long deadline = System.currentTimeMillis() + timeoutMillis;
+    while(!condition.getAsBoolean()) {
+      if(System.currentTimeMillis() > deadline) {
+        return false;
+      }
+      if(!display.readAndDispatch()) {
+        // wake up sleep() regularly to check the condition again
+        display.timerExec(50, () -> {
+        });
+        display.sleep();
+      }
+    }
+    return true;
   }
 }

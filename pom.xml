@@ -225,7 +225,7 @@
 						<useJDK>${tycho.useJDK}</useJDK>
 						<!-- All tests use JUnit Jupiter. Without the hint Tycho adds the Vintage engine to bundles
 						     that get org.junit through dependencies such as org.eclipse.jdt.junit -->
-						<providerHint>junit5</providerHint>
+						<providerHint>junit6</providerHint>
 					</configuration>
 				</plugin>
 			</plugins>
