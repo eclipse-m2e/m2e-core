@@ -7,7 +7,6 @@
 			<repository location="https://download.eclipse.org/eclipse/updates/4.41/R-4.41-202608281142"/>
 			<unit id="org.eclipse.sdk.feature.group"/>
 			<unit id="org.eclipse.equinox.p2.discovery.feature.feature.group"/>
-			<unit id="org.eclipse.ui.tests.harness"/>
 			<unit id="org.eclipse.equinox.executable.feature.group"/>
 			<unit id="org.mockito.mockito-core"/>
 			<unit id="jakarta.inject.jakarta.inject-api" version="[1.0,2)"/>

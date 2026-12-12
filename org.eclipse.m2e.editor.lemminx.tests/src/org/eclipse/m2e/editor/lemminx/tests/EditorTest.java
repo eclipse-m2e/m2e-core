@@ -12,6 +12,7 @@ package org.eclipse.m2e.editor.lemminx.tests;
 
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.createProject;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForCondition;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -38,7 +39,6 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
-import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.eclipse.ui.texteditor.ITextEditorActionConstants;
@@ -78,7 +78,7 @@ public class EditorTest {
 
 		ITextEditor editorPart = (ITextEditor) IDE.openEditor(page, pomFile, GENERIC_EDITOR);
 		Display display = page.getWorkbenchWindow().getShell().getDisplay();
-		assertTrue(DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
+		assertTrue(waitForCondition(display, WAIT_TIMEOUT, () -> {
 			try {
 				project.build(IncrementalProjectBuilder.INCREMENTAL_BUILD, monitor);
 				return Arrays.stream(pomFile.findMarkers(IMarker.PROBLEM, true, IResource.DEPTH_INFINITE))
@@ -119,7 +119,7 @@ public class EditorTest {
 		IFile pomFile = child.getFile("pom.xml");
 		IDE.openEditor(page, pomFile, GENERIC_EDITOR);
 		Display display = page.getWorkbenchWindow().getShell().getDisplay();
-		assertTrue(DisplayHelper.waitForCondition(display, WAIT_TIMEOUT, () -> {
+		assertTrue(waitForCondition(display, WAIT_TIMEOUT, () -> {
 			try {
 				// other diagnostics, e.g. about the schema, can be reported too and before it
 				return Arrays.stream(pomFile.findMarkers("org.eclipse.lsp4e.diagnostic", false, IResource.DEPTH_ZERO))

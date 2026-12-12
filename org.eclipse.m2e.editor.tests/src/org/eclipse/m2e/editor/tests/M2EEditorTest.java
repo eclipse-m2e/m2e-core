@@ -12,6 +12,7 @@ package org.eclipse.m2e.editor.tests;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.createProject;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.refreshMavenProject;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForCondition;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,7 +47,6 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
 import org.eclipse.ui.part.FileEditorInput;
-import org.eclipse.ui.tests.harness.util.DisplayHelper;
 import org.eclipse.ui.texteditor.ITextEditor;
 import org.junit.jupiter.api.Test;
 
@@ -80,7 +80,7 @@ public class M2EEditorTest {
 					.addLogListener((status, plugin) -> allStatus.add(status));
 			editor.loadEffectivePOM();
 			ITextEditor effectivePomEditor = editor.getEffectivePomSourcePage();
-			assertTrue(DisplayHelper.waitForCondition(Display.getDefault(), 3000, () -> done[0]));
+			assertTrue(waitForCondition(Display.getDefault(), 3000, () -> done[0]));
 			assertEquals(List.of(), allStatus);
 			IDocument document = effectivePomEditor.getDocumentProvider()
 					.getDocument(effectivePomEditor.getEditorInput());
@@ -120,7 +120,7 @@ public class M2EEditorTest {
 		assertInstanceOf(MavenPomEditor.class, editor);
 		assertEquals(1, page.getEditorReferences().length);
 		project.getFile("pom.xml").delete(true, null);
-		assertTrue(DisplayHelper.waitForCondition(Display.getDefault(), 5000,
+		assertTrue(waitForCondition(Display.getDefault(), 5000,
 				() -> page.getEditorReferences().length == 0));
 	}
 }

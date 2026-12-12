@@ -22,6 +22,6 @@ MavenArtifact-GroupId: org.eclipse.m2e
 MavenArtifact-ArtifactId: org.eclipse.m2e.tests.common
 Export-Package: org.eclipse.m2e.tests.common
 Import-Package: org.eclipse.jetty.io;version="12.0.0",
- org.junit.jupiter.api;version="[5.14.0,6.0.0)",
- org.junit.jupiter.api.extension;version="[5.14.0,6.0.0)"
+ org.junit.jupiter.api;version="[6.0.0,7.0.0)",
+ org.junit.jupiter.api.extension;version="[6.0.0,7.0.0)"
 Automatic-Module-Name: org.eclipse.m2e.tests.common
