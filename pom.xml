@@ -125,6 +125,11 @@
 					</target>
 					<dependency-resolution>
 						<localArtifacts>ignore</localArtifacts>
+						<profileProperties>
+							<!-- Don't add the source bundles of all dependencies to each test runtime. The p2 repository's
+							     includeAllSources takes them from the target platform, so it still gets them -->
+							<org.eclipse.update.install.sources>false</org.eclipse.update.install.sources>
+						</profileProperties>
 					</dependency-resolution>
 					<environments>
 						<environment>
