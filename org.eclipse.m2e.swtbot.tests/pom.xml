@@ -10,6 +10,11 @@
 
 	<artifactId>org.eclipse.m2e.swtbot.tests</artifactId>
 	<packaging>eclipse-test-plugin</packaging>
+
+	<properties>
+		<m2e.installSources>false</m2e.installSources>
+	</properties>
+
 	<name>M2E - SWTBot Integration tests</name>
 
 	<build>

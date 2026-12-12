@@ -22,6 +22,11 @@
 	<name>M2E PDE Connector Tests</name>
 	<version>3.0.0-SNAPSHOT</version>
 	<packaging>eclipse-test-plugin</packaging>
+
+	<properties>
+		<m2e.installSources>false</m2e.installSources>
+	</properties>
+
 	<build>
 		<plugins>
 			<plugin>

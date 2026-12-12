@@ -25,6 +25,10 @@
 	<name>M2E Maven Integration for Eclipse UI Tests</name>
 	<packaging>eclipse-test-plugin</packaging>
 
+	<properties>
+		<m2e.installSources>false</m2e.installSources>
+	</properties>
+
 	<build>
 		<pluginManagement>
 			<plugins>
