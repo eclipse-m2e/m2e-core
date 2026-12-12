@@ -34,7 +34,7 @@ jobs:
       with:
         java-version: |
           17
-          21
+          25
         distribution: 'temurin'
         problem-matcher: true
     - name: Set up Maven
