@@ -36,6 +36,10 @@
 		<jacoco.destFile>../target/jacoco.exec</jacoco.destFile>
 		<tycho.scmUrl>scm:git:https://github.com/eclipse-m2e/m2e-core.git</tycho.scmUrl>
 		<trimStackTrace>false</trimStackTrace>
+		<!-- Source bundles are only needed in the p2 repository. Test bundles set this to false in their
+		     build.properties (pom.model.property.m2e.installSources), so that their test runtimes do not
+		     install the source bundles of all their dependencies -->
+		<m2e.installSources>true</m2e.installSources>
 	</properties>
 
 	<modules>
@@ -125,6 +129,9 @@
 					</target>
 					<dependency-resolution>
 						<localArtifacts>ignore</localArtifacts>
+						<profileProperties>
+							<org.eclipse.update.install.sources>${m2e.installSources}</org.eclipse.update.install.sources>
+						</profileProperties>
 					</dependency-resolution>
 					<environments>
 						<environment>
