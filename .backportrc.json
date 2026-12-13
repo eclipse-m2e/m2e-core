@@ -7,5 +7,6 @@
   },
   "autoMerge": true,
   "autoMergeMethod": "rebase",
-  "multipleCommits": true
+  "multipleCommits": true,
+  "publishStatusCommentOnFailure": true
 }
