@@ -15,7 +15,6 @@ package org.eclipse.m2e.tests.common;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -37,8 +36,6 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Status;
-
-import org.codehaus.plexus.util.FileUtils;
 
 import org.apache.maven.project.MavenProject;
 
@@ -100,11 +97,7 @@ public class WorkspaceHelpers {
     if(files != null) {
       for(File file : files) {
         if(!".metadata".equals(file.getName())) {
-          if(file.isDirectory()) {
-            FileUtils.deleteDirectory(file);
-          } else {
-            Files.delete(file.toPath());
-          }
+          FileHelpers.deleteRecursively(file);
         }
       }
     }

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008-2010 Sonatype, Inc.
+ * Copyright (c) 2008-2026 Sonatype, Inc.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -18,11 +18,16 @@ import java.io.FileFilter;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.codehaus.plexus.util.FileUtils;
 import org.codehaus.plexus.util.IOUtil;
 import org.codehaus.plexus.util.ReaderFactory;
 import org.codehaus.plexus.util.WriterFactory;
@@ -43,7 +48,7 @@ public class FileHelpers {
       throw new IllegalArgumentException("Not a directory:" + src.getAbsolutePath());
     }
     if(deleteDst) {
-      FileUtils.deleteDirectory(dst);
+      deleteRecursively(dst);
     }
     dst.mkdirs();
     File[] files = src.listFiles(filter);
@@ -84,10 +89,49 @@ public class FileHelpers {
 
   public static boolean deleteDirectory(File directory) {
     try {
-      FileUtils.deleteDirectory(directory);
+      deleteRecursively(directory);
       return true;
     } catch(IOException e) {
       return false;
+    }
+  }
+
+  /**
+   * Deletes the file or directory with all its contents, including read-only files such as the objects of a git
+   * repository. Since Java 25, java.io.File.delete no longer deletes read-only files on Windows.
+   */
+  public static void deleteRecursively(File file) throws IOException {
+    Path root = file.toPath();
+    if(!Files.exists(root, LinkOption.NOFOLLOW_LINKS)) {
+      return;
+    }
+    Files.walkFileTree(root, new SimpleFileVisitor<>() {
+      @Override
+      public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) throws IOException {
+        delete(path);
+        return FileVisitResult.CONTINUE;
+      }
+
+      @Override
+      public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+        if(exc != null) {
+          throw exc;
+        }
+        delete(dir);
+        return FileVisitResult.CONTINUE;
+      }
+    });
+  }
+
+  private static void delete(Path path) throws IOException {
+    try {
+      Files.delete(path);
+    } catch(AccessDeniedException e) {
+      // clears the DOS read-only attribute on Windows
+      if(!path.toFile().setWritable(true)) {
+        throw e;
+      }
+      Files.delete(path);
     }
   }
 
