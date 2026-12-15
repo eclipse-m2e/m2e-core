@@ -26,7 +26,6 @@ import org.eclipse.text.edits.InsertEdit;
 import org.eclipse.wst.sse.core.StructuredModelManager;
 import org.eclipse.wst.sse.core.internal.provisional.IndexedRegion;
 import org.eclipse.wst.sse.core.internal.provisional.text.IStructuredDocument;
-import org.eclipse.wst.sse.core.utils.StringUtils;
 import org.eclipse.wst.xml.core.internal.provisional.document.IDOMModel;
 
 import org.eclipse.m2e.editor.MavenEditorImages;
@@ -85,9 +84,8 @@ public class IgnoreWarningResolution extends AbstractPomProblemResolution {
           }
         }
         if(reg instanceof Element) { //just a simple guard against moved marker
-          String currentLine = StringUtils
-              .convertToHTMLContent(doc.get(reg.getStartOffset(), reg.getEndOffset() - reg.getStartOffset()));
-          String insert = StringUtils.convertToHTMLContent("<!--" + markupText + "-->");
+          String currentLine = toHtml(doc.get(reg.getStartOffset(), reg.getEndOffset() - reg.getStartOffset()));
+          String insert = toHtml("<!--" + markupText + "-->"); //$NON-NLS-1$ //$NON-NLS-2$
           return "<html>...<br>" + currentLine + "<b>" + insert + "</b><br>...<html>"; //$NON-NLS-1$ //$NON-NLS-2$
         }
       } catch(BadLocationException e1) {

@@ -13,6 +13,7 @@
 
 package org.eclipse.m2e.editor.pom;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
@@ -80,8 +81,6 @@ import org.eclipse.wst.sse.core.StructuredModelManager;
 import org.eclipse.wst.sse.core.internal.provisional.IModelManager;
 import org.eclipse.wst.sse.core.internal.provisional.IStructuredModel;
 import org.eclipse.wst.sse.core.internal.provisional.text.IStructuredDocument;
-import org.eclipse.wst.sse.core.internal.util.DocumentInputStream;
-import org.eclipse.wst.xml.core.internal.provisional.contenttype.ContentTypeIdForXML;
 
 import org.apache.maven.model.io.xpp3.MavenXpp3Writer;
 import org.apache.maven.project.MavenProject;
@@ -372,7 +371,7 @@ public class MavenPomEditor extends FormEditor implements IResourceChangeListene
       this.structuredModel = this.modelManager.getModelForEdit(structuredSelection);
     } else {
       // create a read-only copy of the document
-      try (InputStream docStream = new DocumentInputStream(sourceDocument)) {
+      try (InputStream docStream = new ByteArrayInputStream(sourceDocument.get().getBytes(StandardCharsets.UTF_8))) {
         this.structuredModel = this.modelManager.getModelForRead(getEditorInput().getName(), docStream, null);
       } catch(IOException ex) {
         // TODO Auto-generated catch block
@@ -532,7 +531,7 @@ public class MavenPomEditor extends FormEditor implements IResourceChangeListene
         public String getId() {
           // sets this id so nested editor is considered xml source
           // page
-          return ContentTypeIdForXML.ContentTypeID_XML + ".source"; //$NON-NLS-1$;
+          return "org.eclipse.core.runtime.xml.source"; //$NON-NLS-1$
         }
       };
     } else {
