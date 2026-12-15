@@ -33,7 +33,6 @@ import org.eclipse.equinox.frameworkadmin.BundleInfo;
 import org.eclipse.osgi.util.ManifestElement;
 import org.eclipse.pde.core.target.ITargetLocation;
 import org.eclipse.pde.core.target.TargetBundle;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.osgi.framework.BundleException;
 import org.osgi.framework.Constants;
@@ -160,7 +159,6 @@ public class OSGiMetadataGenerationTest extends AbstractMavenTargetTest {
 	}
 
 	@Test
-	@Disabled("see https://gitlab.eclipse.org/eclipsefdn/helpdesk/-/issues/5987")
 	public void testSourceWithSignature() throws Exception {
 		ITargetLocation target = resolveMavenTarget(
 				"""
