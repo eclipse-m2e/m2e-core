@@ -26,9 +26,9 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
+import org.eclipse.text.html.HTMLBuilder;
 import org.eclipse.wst.sse.core.internal.provisional.IndexedRegion;
 import org.eclipse.wst.sse.core.internal.provisional.text.IStructuredDocument;
-import org.eclipse.wst.sse.core.utils.StringUtils;
 
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.ui.internal.markers.EditorAwareMavenProblemResolution;
@@ -93,8 +93,8 @@ public abstract class AbstractPomProblemResolution extends EditorAwareMavenProbl
         // tabs in html make the DefaultInformationControl go mad
         prevString = prevString.replace("\t", "  "); //$NON-NLS-1$ //$NON-NLS-2$
         nextString = nextString.replace("\t", "  "); //$NON-NLS-1$ //$NON-NLS-2$
-        prevString = StringUtils.convertToHTMLContent(prevString);
-        nextString = StringUtils.convertToHTMLContent(nextString);
+        prevString = toHtml(prevString);
+        nextString = toHtml(nextString);
         return "<html>...<br>" + prevString + /** "<del>" + currentLine + "</del>" + */
             nextString + "...<html>"; //$NON-NLS-1$
       } catch(BadLocationException e) {
@@ -103,5 +103,12 @@ public abstract class AbstractPomProblemResolution extends EditorAwareMavenProbl
       }
     }
     return null;
+  }
+
+  /**
+   * Escapes text for display in an HTML hover, turning tabs into spaces and line breaks into {@code <br>}.
+   */
+  static String toHtml(String text) {
+    return HTMLBuilder.convertToHTMLContent(text.replace("\t", "  ")).replace("\r\n", "<br>").replace("\n", "<br>"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$ //$NON-NLS-6$
   }
 }
