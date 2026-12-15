@@ -273,15 +273,13 @@ public class JavaConfigurationTest {
 	}
 
 	@Test
-	public void testDontUseCompactOnJava8() throws CoreException, IOException, InterruptedException {
-		IJavaProject project = importResourceProject("/projects/java8/pom.xml");
-
-		for (IClasspathEntry entry : project.getRawClasspath()) {
-			if (IClasspathEntry.CPE_CONTAINER == entry.getEntryKind()) {
-				assertFalse(entry.getPath().toOSString().contains("compact"));
-			}
-		}
+	public void testJava8ProjectDoesNotUseCompactProfile() throws CoreException, IOException, InterruptedException {
+		IJavaProject project = importResourceProject("/projects/compilerSettings/pom.xml");
+		IClasspathEntry jre = Arrays.stream(project.getRawClasspath())
+				.filter(e -> JavaRuntime.JRE_CONTAINER.equals(e.getPath().segment(0))).findFirst().orElseThrow();
+		assertEquals("JavaSE-1.8", JavaRuntime.getExecutionEnvironmentId(jre.getPath()));
 	}
+
 	// --- utility methods ---
 
 	private static final Predicate<IClasspathEntry> TEST_SOURCES = cp -> cp.isTest()
