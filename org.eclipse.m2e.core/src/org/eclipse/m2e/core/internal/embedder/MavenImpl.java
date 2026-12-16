@@ -919,7 +919,7 @@ public class MavenImpl implements IMaven, IMavenConfigurationChangeListener {
       this.lookup = lookup;
     }
 
-    private synchronized Settings getSettings() throws CoreException {
+    private Settings getSettings() throws CoreException {
       File global = locations.globalSettings();
       long gs;
       long gt;
@@ -943,30 +943,32 @@ public class MavenImpl implements IMaven, IMavenConfigurationChangeListener {
       boolean reload = settings == null || gs != globalSettingsLength || gt != globalSettingsTimestamp
           || us != userSettingsLength || ut != userSettingsTimestamp;
       if(reload) {
-        SettingsBuildingRequest request = new DefaultSettingsBuildingRequest();
-        Properties systemProperties = new Properties();
-        M2EUtils.copyProperties(systemProperties, System.getProperties());
-        request.setSystemProperties(systemProperties);
-        if(global != null) {
-          request.setGlobalSettingsFile(global);
+        synchronized(this) {
+          SettingsBuildingRequest request = new DefaultSettingsBuildingRequest();
+          Properties systemProperties = new Properties();
+          M2EUtils.copyProperties(systemProperties, System.getProperties());
+          request.setSystemProperties(systemProperties);
+          if(global != null) {
+            request.setGlobalSettingsFile(global);
+          }
+          if(user != null) {
+            request.setUserSettingsFile(user);
+          }
+          try {
+            settings = lookup.lookup(SettingsBuilder.class).build(request).getEffectiveSettings();
+          } catch(SettingsBuildingException ex) {
+            log.error("Could not read settingsCacheMap.xml, assuming default values", ex);
+            /*
+             * NOTE: This method provides input for various other core functions, just bailing out would make m2e highly
+             * unusable. Instead, we fail gracefully and just ignore the broken settingsCacheMap, using defaults.
+             */
+            settings = new Settings();
+          }
+          globalSettingsLength = gs;
+          globalSettingsTimestamp = gt;
+          userSettingsLength = us;
+          userSettingsTimestamp = ut;
         }
-        if(user != null) {
-          request.setUserSettingsFile(user);
-        }
-        try {
-          settings = lookup.lookup(SettingsBuilder.class).build(request).getEffectiveSettings();
-        } catch(SettingsBuildingException ex) {
-          log.error("Could not read settingsCacheMap.xml, assuming default values", ex);
-          /*
-           * NOTE: This method provides input for various other core functions, just bailing out would make m2e highly
-           * unusable. Instead, we fail gracefully and just ignore the broken settingsCacheMap, using defaults.
-           */
-          settings = new Settings();
-        }
-        globalSettingsLength = gs;
-        globalSettingsTimestamp = gt;
-        userSettingsLength = us;
-        userSettingsTimestamp = ut;
       }
       return settings;
     }
