@@ -10,6 +10,7 @@
 
 package org.eclipse.m2e.core.ui.internal.views.nodes;
 
+import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
@@ -23,7 +24,8 @@ import org.eclipse.m2e.core.embedder.ArtifactKey;
 /**
  * A Maven project of the workspace.
  */
-public record WorkspaceProjectNode(ArtifactKey key, String projectName) implements IMavenRepositoryNode, IArtifactNode {
+public record WorkspaceProjectNode(ArtifactKey key, String projectName)
+    implements IMavenRepositoryNode, IArtifactNode, IAdaptable {
 
   @Override
   public Object[] getChildren() {
@@ -48,5 +50,13 @@ public record WorkspaceProjectNode(ArtifactKey key, String projectName) implemen
   @Override
   public Artifact getArtifact() {
     return new DefaultArtifact(key.groupId(), key.artifactId(), "pom", key.version()); //$NON-NLS-1$
+  }
+
+  @Override
+  public <T> T getAdapter(Class<T> adapter) {
+    if(ArtifactKey.class.equals(adapter)) {
+      return adapter.cast(key);
+    }
+    return null;
   }
 }
