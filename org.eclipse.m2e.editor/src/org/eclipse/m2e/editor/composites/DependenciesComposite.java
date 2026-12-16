@@ -216,7 +216,7 @@ public class DependenciesComposite extends Composite {
     dependenciesEditor.setPropertiesListener(SelectionListener.widgetSelectedAdapter(e -> {
       Object selection = dependenciesEditor.getSelection().get(0);
       if(selection instanceof Dependency dependency) {
-        EditDependencyDialog d = new EditDependencyDialog(getShell(), false, editorPage.getProject(),
+        EditDependencyDialog d = new EditDependencyDialog(getShell(), false,
             editorPage.getPomEditor().getMavenProject());
         d.setDependency(toApacheDependency(dependency));
         if(d.open() == Window.OK) {
@@ -412,7 +412,7 @@ public class DependenciesComposite extends Composite {
 
     dependencyManagementEditor.setPropertiesListener(SelectionListener.widgetSelectedAdapter(e -> {
       Dependency dependency = dependencyManagementEditor.getSelection().get(0);
-      EditDependencyDialog d = new EditDependencyDialog(getShell(), true, editorPage.getProject(),
+      EditDependencyDialog d = new EditDependencyDialog(getShell(), true,
           editorPage.getPomEditor().getMavenProject());
       d.setDependency(toApacheDependency(dependency));
       if(d.open() == Window.OK) {

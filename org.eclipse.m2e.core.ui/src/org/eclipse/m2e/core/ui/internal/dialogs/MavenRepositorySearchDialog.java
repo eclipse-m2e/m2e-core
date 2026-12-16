@@ -44,7 +44,6 @@ import org.eclipse.m2e.core.internal.index.IIndex;
 import org.eclipse.m2e.core.internal.index.IndexedArtifact;
 import org.eclipse.m2e.core.internal.index.IndexedArtifactFile;
 import org.eclipse.m2e.core.ui.internal.Messages;
-import org.eclipse.m2e.core.ui.internal.search.util.Packaging;
 import org.eclipse.m2e.core.ui.internal.util.M2EUIUtils;
 import org.eclipse.m2e.core.ui.internal.util.ProposalUtil;
 import org.eclipse.m2e.core.ui.internal.wizards.MavenPomSelectionComponent;
@@ -328,17 +327,7 @@ public class MavenRepositorySearchDialog extends AbstractMavenDialog {
       composite.setTabList(new Control[] {txtGroupId, txtArtifactId, txtVersion});
     }
 
-    Packaging pack;
-    if(IIndex.SEARCH_PARENTS.equals(queryType)) {
-      pack = Packaging.POM;
-    } else if(IIndex.SEARCH_PLUGIN.equals(queryType)) {
-      pack = Packaging.PLUGIN;
-    } else {
-      pack = Packaging.ALL;
-    }
-    ProposalUtil.addGroupIdProposal(project, txtGroupId, pack);
-    ProposalUtil.addArtifactIdProposal(project, txtGroupId, txtArtifactId, pack);
-    ProposalUtil.addVersionProposal(project, mavenproject, txtGroupId, txtArtifactId, txtVersion, pack);
+    ProposalUtil.addVersionProposal(mavenproject, txtVersion);
 
     txtArtifactId.addModifyListener(e -> {
       updateStatus(validateArtifactEntries());

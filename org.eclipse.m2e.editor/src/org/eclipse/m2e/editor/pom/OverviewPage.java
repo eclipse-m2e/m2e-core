@@ -122,9 +122,7 @@ import org.eclipse.m2e.core.ui.internal.dialogs.MavenRepositorySearchDialog;
 import org.eclipse.m2e.core.ui.internal.editing.PomEdits;
 import org.eclipse.m2e.core.ui.internal.editing.PomEdits.Operation;
 import org.eclipse.m2e.core.ui.internal.editing.PomEdits.OperationTuple;
-import org.eclipse.m2e.core.ui.internal.search.util.Packaging;
 import org.eclipse.m2e.core.ui.internal.util.M2EUIUtils;
-import org.eclipse.m2e.core.ui.internal.util.ProposalUtil;
 import org.eclipse.m2e.core.ui.internal.wizards.MavenModuleWizard;
 import org.eclipse.m2e.core.ui.internal.wizards.WidthGroup;
 import org.eclipse.m2e.editor.MavenEditorImages;
@@ -315,7 +313,6 @@ public class OverviewPage extends MavenPomEditorPage {
     GridData gd_artifactGroupIdText = new GridData(SWT.FILL, SWT.CENTER, true, false);
     gd_artifactGroupIdText.horizontalIndent = 4;
     artifactGroupIdText.setLayoutData(gd_artifactGroupIdText);
-    ProposalUtil.addGroupIdProposal(getProject(), artifactGroupIdText, Packaging.ALL);
     createEvaluatorInfo(artifactGroupIdText);
     setElementValueProvider(artifactGroupIdText, new ElementValueProvider(PomEdits.GROUP_ID));
     setModifyListener(artifactGroupIdText);
@@ -498,7 +495,6 @@ public class OverviewPage extends MavenPomEditorPage {
     gd_parentGroupIdText.horizontalIndent = 4;
     parentGroupIdText.setLayoutData(gd_parentGroupIdText);
     parentGroupIdText.setData("name", "parentGroupId"); //$NON-NLS-1$ //$NON-NLS-2$
-    ProposalUtil.addGroupIdProposal(getProject(), parentGroupIdText, Packaging.POM);
     M2EUIUtils.addRequiredDecoration(parentGroupIdText);
     createEvaluatorInfo(parentGroupIdText);
     setElementValueProvider(parentGroupIdText, new ElementValueProvider(PomEdits.PARENT, PomEdits.GROUP_ID));
@@ -512,7 +508,6 @@ public class OverviewPage extends MavenPomEditorPage {
     gd_parentArtifactIdText.horizontalIndent = 4;
     parentArtifactIdText.setLayoutData(gd_parentArtifactIdText);
     parentArtifactIdText.setData("name", "parentArtifactId"); //$NON-NLS-1$ //$NON-NLS-2$
-    ProposalUtil.addArtifactIdProposal(getProject(), parentGroupIdText, parentArtifactIdText, Packaging.POM);
     M2EUIUtils.addRequiredDecoration(parentArtifactIdText);
     createEvaluatorInfo(parentArtifactIdText);
     setElementValueProvider(parentArtifactIdText, new ElementValueProvider(PomEdits.PARENT, PomEdits.ARTIFACT_ID));
@@ -527,8 +522,6 @@ public class OverviewPage extends MavenPomEditorPage {
     parentVersionTextData.widthHint = 200;
     parentVersionText.setLayoutData(parentVersionTextData);
     parentVersionText.setData("name", "parentVersion"); //$NON-NLS-1$ //$NON-NLS-2$
-    ProposalUtil.addVersionProposal(getProject(), null/** null because we don't want expressions from parent pom here */
-        , parentGroupIdText, parentArtifactIdText, parentVersionText, Packaging.POM);
     M2EUIUtils.addRequiredDecoration(parentVersionText);
     createEvaluatorInfo(parentVersionText);
     setElementValueProvider(parentVersionText, new ElementValueProvider(PomEdits.PARENT, PomEdits.VERSION));

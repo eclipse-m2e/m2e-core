@@ -33,7 +33,6 @@ import static org.eclipse.m2e.core.ui.internal.util.Util.nvl;
 
 import org.w3c.dom.Element;
 
-import org.eclipse.core.resources.IProject;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
@@ -50,7 +49,6 @@ import org.apache.maven.project.MavenProject;
 
 import org.eclipse.m2e.core.ui.internal.Messages;
 import org.eclipse.m2e.core.ui.internal.editing.PomEdits.Operation;
-import org.eclipse.m2e.core.ui.internal.search.util.Packaging;
 import org.eclipse.m2e.core.ui.internal.util.M2EUIUtils;
 import org.eclipse.m2e.core.ui.internal.util.ProposalUtil;
 
@@ -58,8 +56,6 @@ import org.eclipse.m2e.core.ui.internal.util.ProposalUtil;
 public class EditDependencyDialog extends AbstractMavenDialog {
   private static final String[] TYPES = new String[] {"jar", "war", "rar", "ear", "par", "ejb", "ejb-client", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$ //$NON-NLS-6$ //$NON-NLS-7$
       "test-jar", "java-source", "javadoc", "maven-plugin", "pom"}; //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$
-
-  private final IProject project;
 
   private String[] scopes;
 
@@ -90,12 +86,10 @@ public class EditDependencyDialog extends AbstractMavenDialog {
   /**
    * @param parent
    * @param dependencyManagement
-   * @param project can be null, only used for indexer search as scope
    * @param mavenProject
    */
-  public EditDependencyDialog(Shell parent, boolean dependencyManagement, IProject project, MavenProject mavenProject) {
+  public EditDependencyDialog(Shell parent, boolean dependencyManagement, MavenProject mavenProject) {
     super(parent, EditDependencyDialog.class.getName());
-    this.project = project;
     this.mavenproject = mavenProject;
 
     setShellStyle(getShellStyle() | SWT.RESIZE);
@@ -124,7 +118,6 @@ public class EditDependencyDialog extends AbstractMavenDialog {
     GridData gd_groupIdText = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);
     gd_groupIdText.horizontalIndent = 4;
     groupIdText.setLayoutData(gd_groupIdText);
-    ProposalUtil.addGroupIdProposal(project, groupIdText, Packaging.ALL);
     M2EUIUtils.addRequiredDecoration(groupIdText);
 
     Label artifactIdLabel = new Label(composite, SWT.NONE);
@@ -134,7 +127,6 @@ public class EditDependencyDialog extends AbstractMavenDialog {
     GridData gd_artifactIdText = new GridData(SWT.FILL, SWT.CENTER, true, false, 2, 1);
     gd_artifactIdText.horizontalIndent = 4;
     artifactIdText.setLayoutData(gd_artifactIdText);
-    ProposalUtil.addArtifactIdProposal(project, groupIdText, artifactIdText, Packaging.ALL);
     M2EUIUtils.addRequiredDecoration(artifactIdText);
 
     Label versionLabel = new Label(composite, SWT.NONE);
@@ -145,7 +137,7 @@ public class EditDependencyDialog extends AbstractMavenDialog {
     versionTextData.horizontalIndent = 4;
     versionTextData.widthHint = 200;
     versionText.setLayoutData(versionTextData);
-    ProposalUtil.addVersionProposal(project, mavenproject, groupIdText, artifactIdText, versionText, Packaging.ALL);
+    ProposalUtil.addVersionProposal(mavenproject, versionText);
 
     Label classifierLabel = new Label(composite, SWT.NONE);
     classifierLabel.setText(Messages.EditDependencyDialog_classifier_label);
@@ -155,8 +147,6 @@ public class EditDependencyDialog extends AbstractMavenDialog {
     gd_classifierText.horizontalIndent = 4;
     gd_classifierText.widthHint = 200;
     classifierText.setLayoutData(gd_classifierText);
-    ProposalUtil.addClassifierProposal(project, groupIdText, artifactIdText, versionText, classifierText,
-        Packaging.ALL);
 
     Label typeLabel = new Label(composite, SWT.NONE);
     typeLabel.setText(Messages.EditDependencyDialog_type_label);
