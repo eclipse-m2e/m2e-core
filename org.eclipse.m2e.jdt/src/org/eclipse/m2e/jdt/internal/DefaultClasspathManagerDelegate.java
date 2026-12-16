@@ -152,6 +152,15 @@ public class DefaultClasspathManagerDelegate implements IClasspathManagerDelegat
         // See https://github.com/eclipse-m2e/m2e-core/issues/1501
         entry.setExported(false); // isExportedArtifact(a)
       }
+
+      // JDT never exposes the test source folders of a workspace project to the main code of another project.
+      // Maven does so for a test-jar dependency in main-visible scope, so the test output folder of that
+      // project is added to the classpath of this (consuming) project only.
+      // Nothing to add if the producer has its test flag disabled: JDT exposes its test sources already.
+      if(dependency != null && isTestArtifact(a) && !isOnlyVisibleByTests(a)
+          && !MavenClasspathHelpers.hasTestFlagDisabled(dependency.getMavenProject(monitor))) {
+        addTestOutputFolder(classpath, dependency, a);
+      }
     }
 
     //2nd pass to set project test related attributes
@@ -162,6 +171,20 @@ public class DefaultClasspathManagerDelegate implements IClasspathManagerDelegat
       descriptor.setClasspathAttribute(IClasspathManager.WITHOUT_TEST_CODE,
           (testAttributes.excludeTestSources) ? "true" : null);
     });
+  }
+
+  private void addTestOutputFolder(IClasspathDescriptor classpath, IMavenProjectFacade dependency, Artifact a) {
+    // not taken from the artifact file: it is the pom as long as the output folder does not exist yet
+    IPath testClasses = dependency.getTestOutputLocation();
+    if(testClasses == null || testClasses.equals(dependency.getFullPath())) {
+      return;
+    }
+    IClasspathEntryDescriptor entry = classpath.addLibraryEntry(testClasses);
+    entry.setClasspathAttribute(IClasspathManager.TEST_ATTRIBUTE, null);
+    // no artifact key: it would make m2e try to download sources and javadoc of a workspace output folder
+    entry.setScope(a.getScope());
+    entry.setOptionalDependency(a.isOptional());
+    entry.setExported(false);
   }
 
   @SuppressWarnings("unused")
