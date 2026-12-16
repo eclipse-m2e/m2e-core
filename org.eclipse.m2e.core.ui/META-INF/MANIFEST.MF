@@ -20,7 +20,6 @@ Export-Package: org.eclipse.m2e.core.ui.internal;x-friends:="org.eclipse.m2e.edi
  org.eclipse.m2e.core.ui.internal.markers;x-friends:="org.eclipse.m2e.editor",
  org.eclipse.m2e.core.ui.internal.preferences;x-internal:=true,
  org.eclipse.m2e.core.ui.internal.project;x-friends:="org.eclipse.m2e.jdt.tests",
- org.eclipse.m2e.core.ui.internal.search.util;x-friends:="org.eclipse.m2e.editor",
  org.eclipse.m2e.core.ui.internal.util;x-friends:="org.eclipse.m2e.editor",
  org.eclipse.m2e.core.ui.internal.views;x-internal:=true,
  org.eclipse.m2e.core.ui.internal.views.nodes;x-internal:=true,
