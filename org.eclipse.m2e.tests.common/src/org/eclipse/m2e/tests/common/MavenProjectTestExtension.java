@@ -40,6 +40,9 @@ import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PlatformUI;
 
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.IMavenConfiguration;
@@ -117,6 +120,7 @@ public class MavenProjectTestExtension implements BeforeEachCallback, AfterEachC
     waitForJobsToComplete();
     driveEvents();
     if(!STOP_ON_FAILED_TEST) {
+      closeAllEditors();
       WorkspaceHelpers.cleanWorkspace();
     }
 
@@ -132,6 +136,24 @@ public class MavenProjectTestExtension implements BeforeEachCallback, AfterEachC
     setAutomaticallyUpdateConfiguration(false);
     FilexWagon.reset();
     HttxWagon.reset();
+  }
+
+  /**
+   * Closes the editors a test left open, without saving them. Otherwise an editor whose file
+   * {@link WorkspaceHelpers#cleanWorkspace()} deletes opens a modal "file changed" dialog the next time it is
+   * activated, and that dialog blocks the UI thread, and so every later test, until the test run times out.
+   */
+  private static void closeAllEditors() {
+    if(!PlatformUI.isWorkbenchRunning()) {
+      return;
+    }
+    Display.getDefault().syncExec(() -> {
+      for(IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
+        for(IWorkbenchPage page : window.getPages()) {
+          page.closeAllEditors(false);
+        }
+      }
+    });
   }
 
   @Override
