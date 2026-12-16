@@ -13,6 +13,10 @@
 
 package org.eclipse.m2e.tests.common;
 
+import java.lang.management.LockInfo;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MonitorInfo;
+import java.lang.management.ThreadInfo;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -146,8 +150,9 @@ public class JobHelpers {
       if(job == null) {
         return;
       }
-      boolean timeout = System.currentTimeMillis() > limit;
-      Assertions.assertFalse(timeout, "Timeout while waiting for completion of job: " + job);
+      if(System.currentTimeMillis() > limit) {
+        Assertions.fail("Timeout while waiting for completion of job: " + job + "\n" + describeJobsAndThreads());
+      }
       job.wakeUp();
       try {
         Thread.sleep(POLLING_DELAY);
@@ -155,6 +160,57 @@ public class JobHelpers {
         // ignore and keep waiting
       }
     }
+  }
+
+  /**
+   * Describes all jobs and the stacks of all threads, with the locks they hold and wait for, to find out what keeps
+   * a job from completing.
+   */
+  private static String describeJobsAndThreads() {
+    StringBuilder sb = new StringBuilder("Jobs:\n");
+    for(Job job : Job.getJobManager().find(null)) {
+      Thread thread = job.getThread();
+      sb.append("  ").append(job).append(" ").append(job.getClass().getName()).append(" state=")
+          .append(jobState(job.getState())).append(" rule=").append(job.getRule());
+      if(thread != null) {
+        sb.append(" thread=\"").append(thread.getName()).append('"');
+      }
+      sb.append('\n');
+    }
+    sb.append("Threads:\n");
+    for(ThreadInfo info : ManagementFactory.getThreadMXBean().dumpAllThreads(true, true)) {
+      sb.append("  \"").append(info.getThreadName()).append("\" ").append(info.getThreadState());
+      if(info.getLockName() != null) {
+        sb.append(" on ").append(info.getLockName());
+      }
+      if(info.getLockOwnerName() != null) {
+        sb.append(" owned by \"").append(info.getLockOwnerName()).append('"');
+      }
+      sb.append('\n');
+      StackTraceElement[] stack = info.getStackTrace();
+      for(int i = 0; i < stack.length; i++ ) {
+        sb.append("    at ").append(stack[i]).append('\n');
+        for(MonitorInfo monitor : info.getLockedMonitors()) {
+          if(monitor.getLockedStackDepth() == i) {
+            sb.append("    - locked ").append(monitor).append('\n');
+          }
+        }
+      }
+      for(LockInfo lock : info.getLockedSynchronizers()) {
+        sb.append("    - locked ").append(lock).append('\n');
+      }
+    }
+    return sb.toString();
+  }
+
+  private static String jobState(int state) {
+    return switch(state) {
+      case Job.RUNNING -> "RUNNING";
+      case Job.WAITING -> "WAITING";
+      case Job.SLEEPING -> "SLEEPING";
+      case Job.NONE -> "NONE";
+      default -> String.valueOf(state);
+    };
   }
 
   private static Job getJob(IJobMatcher matcher) {
