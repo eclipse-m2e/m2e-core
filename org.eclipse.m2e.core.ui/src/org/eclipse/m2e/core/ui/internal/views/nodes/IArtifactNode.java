@@ -23,7 +23,7 @@ import org.eclipse.aether.artifact.Artifact;
  */
 public interface IArtifactNode {
   /**
-   * @return
+   * @return the artifact, with its pom file if that is known
    */
   Artifact getArtifact();
 }
