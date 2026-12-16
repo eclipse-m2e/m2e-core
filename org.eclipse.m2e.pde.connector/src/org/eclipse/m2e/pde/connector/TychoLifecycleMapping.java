@@ -25,13 +25,17 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.SubMonitor;
+import org.eclipse.jdt.core.IJavaProject;
+import org.eclipse.jdt.core.JavaCore;
 import org.eclipse.m2e.core.internal.M2EUtils;
 import org.eclipse.m2e.core.project.IMavenProjectFacade;
 import org.eclipse.m2e.core.project.configurator.AbstractCustomizableLifecycleMapping;
 import org.eclipse.m2e.core.project.configurator.AbstractProjectConfigurator;
 import org.eclipse.m2e.core.project.configurator.ProjectConfigurationRequest;
 import org.eclipse.m2e.jdt.IClasspathDescriptor;
+import org.eclipse.m2e.jdt.IClasspathEntryDescriptor;
 import org.eclipse.m2e.jdt.internal.AbstractJavaProjectConfigurator;
+import org.eclipse.m2e.jdt.internal.ClasspathDescriptor;
 import org.eclipse.pde.core.build.IBuild;
 import org.eclipse.pde.core.build.IBuildEntry;
 import org.eclipse.pde.core.build.IBuildModel;
@@ -51,6 +55,15 @@ public class TychoLifecycleMapping extends AbstractCustomizableLifecycleMapping 
 		IProject project = facade.getProject();
 		String packaging = facade.getPackaging();
 		if ("eclipse-plugin".equals(packaging) || "eclipse-test-plugin".equals(packaging)) {
+			if (project.getFile(".classpath").exists()) {
+				IJavaProject javaProject = JavaCore.create(project);
+				if (javaProject.exists() && new ClasspathDescriptor(javaProject).getEntryDescriptors().stream()
+						.noneMatch(IClasspathEntryDescriptor::isPomDerived)) {
+					// Ignore Plugin projects with existing .classpath without pom-derived elements.
+					// They probably have an already existing complete configuration.
+					return;
+				}
+			}
 			PDEProjectHelper.configurePDEBundleProject(project, mavenProject, monitor);
 		} else if ("eclipse-feature".equals(packaging)) {
 			PDEProjectHelper.configurePDEFeatureProject(facade, monitor);
