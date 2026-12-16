@@ -14,11 +14,13 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.Comparator;
 
+import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.swt.graphics.Image;
 
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
 
+import org.eclipse.m2e.core.embedder.ArtifactKey;
 import org.eclipse.m2e.core.ui.internal.MavenImages;
 
 
@@ -26,7 +28,7 @@ import org.eclipse.m2e.core.ui.internal.MavenImages;
  * A version folder of the local repository; its children are the files of that version.
  */
 public record LocalVersionNode(File dir, String groupId, String artifactId, String version)
-    implements IMavenRepositoryNode, IArtifactNode {
+    implements IMavenRepositoryNode, IArtifactNode, IAdaptable {
 
   @Override
   public Object[] getChildren() {
@@ -58,5 +60,13 @@ public record LocalVersionNode(File dir, String groupId, String artifactId, Stri
   public Artifact getArtifact() {
     return new DefaultArtifact(groupId, artifactId, "pom", version) //$NON-NLS-1$
         .setFile(new File(dir, artifactId + "-" + version + ".pom")); //$NON-NLS-1$ //$NON-NLS-2$
+  }
+
+  @Override
+  public <T> T getAdapter(Class<T> adapter) {
+    if(ArtifactKey.class.equals(adapter)) {
+      return adapter.cast(new ArtifactKey(groupId, artifactId, version, null));
+    }
+    return null;
   }
 }
