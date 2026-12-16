@@ -93,8 +93,6 @@ public class Messages extends NLS {
 
   public static String GlobalRepositoriesNode_name;
 
-  public static String IndexedArtifactNode_no_pack;
-
   public static String LifecycleMappingPage_actionColumnTitle;
 
   public static String LifecycleMappingPage_autoSelectButton;
@@ -495,67 +493,21 @@ public class Messages extends NLS {
 
   public static String MavenRepositoryView_action_copy_tooltip;
 
-  public static String MavenRepositoryView_action_disable_tooltip;
-
-  public static String MavenRepositoryView_action_enable_tooltip;
-
-  public static String MavenRepositoryView_action_enableFull_tooltip;
-
   public static String MavenRepositoryView_action_open;
 
   public static String MavenRepositoryView_action_open_tooltip;
 
-  public static String MavenRepositoryView_action_rebuild;
-
-  public static String MavenRepositoryView_action_rebuild_tooltip;
-
   public static String MavenRepositoryView_action_reload;
-
-  public static String MavenRepositoryView_action_update;
 
   public static String MavenRepositoryView_btnCollapse;
 
   public static String MavenRepositoryView_btnCollapse_tooltip;
 
-  public static String MavenRepositoryView_btnUpdate_tooltip;
-
-  public static String MavenRepositoryView_details_disabled;
-
-  public static String MavenRepositoryView_disable_details;
-
-  public static String MavenRepositoryView_enable_full;
-
-  public static String MavenRepositoryView_enable_minimum;
-
-  public static String MavenRepositoryView_enabled_full;
-
-  public static String MavenRepositoryView_error_message;
-
-  public static String MavenRepositoryView_error_title;
-
   public static String MavenRepositoryView_job_reloading;
-
-  public static String MavenRepositoryView_minimum_enabled;
-
-  public static String MavenRepositoryView_rebuild_indexes;
-
-  public static String MavenRepositoryView_rebuild_many;
-
-  public static String MavenRepositoryView_rebuild_msg;
-
-  public static String MavenRepositoryView_rebuild_msg2;
-
-  public static String MavenRepositoryView_rebuild_one;
-
-  public static String MavenRepositoryView_rebuild_title;
 
   public static String MavenRepositoryView_reload_msg;
 
   public static String MavenRepositoryView_reload_title;
-
-  public static String MavenRepositoryView_update_more;
-
-  public static String MavenRepositoryView_update_one;
 
   public static String MavenSettingsPreferencePage_settingsBrowseButton_text;
 
