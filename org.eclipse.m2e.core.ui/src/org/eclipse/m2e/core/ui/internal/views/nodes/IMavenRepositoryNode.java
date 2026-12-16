@@ -31,5 +31,7 @@ public interface IMavenRepositoryNode {
 
   boolean hasChildren();
 
-  boolean isUpdating();
+  default boolean isUpdating() {
+    return false;
+  }
 }

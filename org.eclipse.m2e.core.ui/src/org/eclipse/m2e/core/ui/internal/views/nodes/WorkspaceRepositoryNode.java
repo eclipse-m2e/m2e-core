@@ -13,6 +13,8 @@
 
 package org.eclipse.m2e.core.ui.internal.views.nodes;
 
+import java.util.Comparator;
+
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.ui.internal.Messages;
 
@@ -31,6 +33,18 @@ public class WorkspaceRepositoryNode extends RepositoryNode {
   @Override
   public String getName() {
     return Messages.WorkspaceRepositoryNode_name;
+  }
+
+  @Override
+  public Object[] getChildren() {
+    return MavenPlugin.getMavenProjectRegistry().getProjects().stream()
+        .map(facade -> new WorkspaceProjectNode(facade.getArtifactKey(), facade.getProject().getName()))
+        .sorted(Comparator.comparing(WorkspaceProjectNode::getName)).toArray();
+  }
+
+  @Override
+  public boolean hasChildren() {
+    return !MavenPlugin.getMavenProjectRegistry().getProjects().isEmpty();
   }
 
 }
