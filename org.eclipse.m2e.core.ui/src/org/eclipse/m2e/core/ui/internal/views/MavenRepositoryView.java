@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.resources.WorkspaceJob;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -47,6 +48,7 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.BaseSelectionListenerAction;
+import org.eclipse.ui.ide.FileStoreEditorInput;
 import org.eclipse.ui.part.DrillDownAdapter;
 import org.eclipse.ui.part.ViewPart;
 
@@ -248,7 +250,12 @@ public class MavenRepositoryView extends ViewPart {
         Object element = ((IStructuredSelection) selection).getFirstElement();
         if(element instanceof IArtifactNode node) {
           Artifact f = node.getArtifact();
-          OpenPomAction.openEditor(f.getGroupId(), f.getArtifactId(), f.getVersion(), null);
+          if(f.getFile() != null && f.getFile().isFile()) {
+            OpenPomAction.openEditor(new FileStoreEditorInput(EFS.getLocalFileSystem().fromLocalFile(f.getFile())),
+                f.getFile().getName());
+          } else {
+            OpenPomAction.openEditor(f.getGroupId(), f.getArtifactId(), f.getVersion(), null);
+          }
         }
       }
 

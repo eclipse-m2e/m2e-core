@@ -56,6 +56,7 @@ public record LocalVersionNode(File dir, String groupId, String artifactId, Stri
 
   @Override
   public Artifact getArtifact() {
-    return new DefaultArtifact(groupId, artifactId, "pom", version); //$NON-NLS-1$
+    return new DefaultArtifact(groupId, artifactId, "pom", version) //$NON-NLS-1$
+        .setFile(new File(dir, artifactId + "-" + version + ".pom")); //$NON-NLS-1$ //$NON-NLS-2$
   }
 }
