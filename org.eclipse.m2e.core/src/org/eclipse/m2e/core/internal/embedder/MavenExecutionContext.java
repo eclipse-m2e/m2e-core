@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013, 2022 Igor Fedorenko
+ * Copyright (c) 2013, 2026 Igor Fedorenko
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -225,7 +225,11 @@ public class MavenExecutionContext implements IMavenExecutionContext {
     request.setOffline(mavenConfiguration.isOffline());
 
     request.getUserProperties().put("m2e.version", MavenPluginActivator.getVersion()); //$NON-NLS-1$
-    request.getUserProperties().put(ConfigurationProperties.USER_AGENT, MavenPluginActivator.getUserAgent());
+    String userAgent = MavenPluginActivator.getUserAgent();
+    request.getUserProperties().put(ConfigurationProperties.USER_AGENT, userAgent);
+    // Maven Resolver 2 (Maven 3.10 and later) renamed the property and reads the new name first. The constant above
+    // is inlined at compile time, so it can still be the old name aether.connector.userAgent
+    request.getUserProperties().put("aether.transport.http.userAgent", userAgent); //$NON-NLS-1$
 
     MavenExecutionContext.populateSystemProperties(request);
 
@@ -299,9 +303,11 @@ public class MavenExecutionContext implements IMavenExecutionContext {
     final MavenExecutionRequest origRequest = request;
     final Map<String, Object> origContext = context;
 
+    final FilterRepositorySystemSession repositorySession;
     if(request == null && parent != null) {
       this.request = parent.request;
       this.context = new HashMap<>(parent.context);
+      repositorySession = null;
     } else {
       this.context = new HashMap<>();
       if(request == null) {
@@ -315,7 +321,7 @@ public class MavenExecutionContext implements IMavenExecutionContext {
       }
       populateSystemProperties(request);
       setValue(CTX_LOCALREPOSITORY, request.getLocalRepository());
-      final FilterRepositorySystemSession repositorySession = createRepositorySession(request,
+      repositorySession = createRepositorySession(request,
           MavenPlugin.getMavenConfiguration(), lookup);
       setValue(CTX_REPOSITORYSESSION, repositorySession);
       if(parent != null) {
@@ -338,7 +344,7 @@ public class MavenExecutionContext implements IMavenExecutionContext {
     sessionScope.enter();
     sessionScope.seed(MavenSession.class, session);
 
-    try {
+    try (repositorySession) {
       return executeBare(project, callable, monitor);
     } finally {
       sessionScope.exit();
