@@ -219,6 +219,8 @@ public class MavenRepositoryView extends ViewPart {
                 MavenPlugin.getMaven().reloadSettings();
               } catch(CoreException ex) {
                 return ex.getStatus();
+              } finally {
+                refreshView();
               }
               return Status.OK_STATUS;
             }
@@ -314,8 +316,8 @@ public class MavenRepositoryView extends ViewPart {
 
   void refreshView() {
     Display.getDefault().asyncExec(() -> {
-      Object[] expandedElems = viewer.getExpandedElements();
       if(!viewer.getControl().isDisposed()) {
+        Object[] expandedElems = viewer.getExpandedElements();
         viewer.setInput(getViewSite());
         if(expandedElems != null && expandedElems.length > 0) {
           viewer.setExpandedElements(expandedElems);
