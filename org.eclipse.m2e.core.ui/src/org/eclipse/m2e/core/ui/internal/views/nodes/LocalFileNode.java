@@ -33,8 +33,17 @@ public record LocalFileNode(File file, LocalVersionNode version) implements IMav
 
   @Override
   public String getName() {
-    long kb = (file.length() + 1023) / 1024;
-    return file.getName() + "  (" + kb + " KB)"; //$NON-NLS-1$ //$NON-NLS-2$
+    return file.getName() + "  (" + size(file.length()) + ")"; //$NON-NLS-1$ //$NON-NLS-2$
+  }
+
+  private static String size(long bytes) {
+    if(bytes < 1024) {
+      return bytes + " B"; //$NON-NLS-1$
+    }
+    if(bytes < 1024 * 1024) {
+      return bytes / 1024 + " KB"; //$NON-NLS-1$
+    }
+    return String.format("%.1f MB", bytes / (1024.0 * 1024)); //$NON-NLS-1$
   }
 
   @Override
