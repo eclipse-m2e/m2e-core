@@ -109,16 +109,20 @@ public class MavenRepositoryView extends ViewPart {
     viewer.setLabelProvider(new DecoratingStyledCellLabelProvider(labelProvider,
         PlatformUI.getWorkbench().getDecoratorManager().getLabelDecorator(), null));
 
-    viewer.addDoubleClickListener(event -> {
-
-    });
     viewer.setInput(getViewSite());
     drillDownAdapter = new DrillDownAdapter(viewer);
 
     makeActions();
     hookContextMenu();
 
-    viewer.addDoubleClickListener(event -> openPomAction.run());
+    viewer.addDoubleClickListener(event -> {
+      if(openPomAction.isEnabled()) {
+        openPomAction.run();
+      } else {
+        Object element = viewer.getStructuredSelection().getFirstElement();
+        viewer.setExpandedState(element, !viewer.getExpandedState(element));
+      }
+    });
 
     contributeToActionBars();
   }
