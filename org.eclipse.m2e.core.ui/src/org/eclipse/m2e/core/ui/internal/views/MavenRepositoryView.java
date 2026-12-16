@@ -13,6 +13,7 @@
 
 package org.eclipse.m2e.core.ui.internal.views;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,6 +57,10 @@ import org.eclipse.m2e.core.ui.internal.Messages;
 import org.eclipse.m2e.core.ui.internal.actions.OpenPomAction;
 import org.eclipse.m2e.core.ui.internal.views.nodes.IArtifactNode;
 import org.eclipse.m2e.core.ui.internal.views.nodes.IMavenRepositoryNode;
+import org.eclipse.m2e.core.ui.internal.views.nodes.LocalArtifactNode;
+import org.eclipse.m2e.core.ui.internal.views.nodes.LocalFileNode;
+import org.eclipse.m2e.core.ui.internal.views.nodes.LocalFolderNode;
+import org.eclipse.m2e.core.ui.internal.views.nodes.LocalVersionNode;
 import org.eclipse.m2e.core.ui.internal.views.nodes.RepositoryNode;
 
 
@@ -262,6 +267,8 @@ public class MavenRepositoryView extends ViewPart {
         String url = null;
         if(element instanceof RepositoryNode repoNode) {
           url = repoNode.getRepositoryUrl();
+        } else if(localFile(element) != null) {
+          url = localFile(element).toURI().toString();
         }
         if(url != null) {
           Clipboard clipboard = new Clipboard(Display.getCurrent());
@@ -273,7 +280,7 @@ public class MavenRepositoryView extends ViewPart {
       @Override
       protected boolean updateSelection(IStructuredSelection selection) {
         Object element = selection.getFirstElement();
-        return element instanceof RepositoryNode;
+        return element instanceof RepositoryNode || localFile(element) != null;
       }
     };
     copyUrlAction.setToolTipText(Messages.MavenRepositoryView_action_copy_tooltip);
@@ -300,6 +307,22 @@ public class MavenRepositoryView extends ViewPart {
     viewer.addSelectionChangedListener(openPomAction);
     viewer.addSelectionChangedListener(copyUrlAction);
 //    viewer.addSelectionChangedListener(materializeProjectAction);
+  }
+
+  /**
+   * @return the file or folder of a local repository node, or <code>null</code>
+   */
+  static File localFile(Object element) {
+    if(element instanceof LocalFolderNode node) {
+      return node.dir();
+    } else if(element instanceof LocalArtifactNode node) {
+      return node.dir();
+    } else if(element instanceof LocalVersionNode node) {
+      return node.dir();
+    } else if(element instanceof LocalFileNode node) {
+      return node.file();
+    }
+    return null;
   }
 
   protected RepositoryNode getSelectedRepositoryNode(IStructuredSelection selection) {
