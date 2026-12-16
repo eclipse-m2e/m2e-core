@@ -23,8 +23,8 @@ import org.osgi.service.component.annotations.Component;
 public class PDEBuildProjectFileResolver implements IBuildProjectFileResolver {
 
 	private static final Map<String, IPath> POM_NAME_2_PROJECT_FILE = Map.of( //
-			".polyglot.META-INF", IPath.forPosix("META-INF/MANIFEST.MF"), //
-			".polyglot.feature.xml", IPath.forPosix("feature.xml"));
+			".polyglot.META-INF", PDEProjectHelper.MANIFEST_PATH, //
+			".polyglot.feature.xml", PDEProjectHelper.FEATURE_XML_PATH);
 
 	@Override
 	public IPath resolveProjectFile(String pomFilename) {

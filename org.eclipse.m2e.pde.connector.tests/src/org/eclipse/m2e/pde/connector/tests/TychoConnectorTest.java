@@ -15,6 +15,7 @@ package org.eclipse.m2e.pde.connector.tests;
 
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.importProjects;
 import static org.eclipse.m2e.tests.common.MavenProjectHelpers.monitor;
+import static org.eclipse.m2e.tests.common.MavenProjectHelpers.waitForJobsToComplete;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -29,11 +31,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.codehaus.plexus.util.FileUtils;
 import org.eclipse.core.resources.ICommand;
+import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResourceChangeListener;
@@ -63,11 +67,13 @@ import org.junit.jupiter.api.Test;
 @MavenProjectTest
 public class TychoConnectorTest {
 
-	static final Set<String> PLUGIN_NATURES = Set.of(IBundleProjectDescription.PLUGIN_NATURE, JavaCore.NATURE_ID, IMavenConstants.NATURE_ID);
-	static final Set<String> PLUGIN_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID, PluginProject.SCHEMA_BUILDER_ID,
-			JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
-	static final Set<String> PLUGIN_WITH_DS_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID, PluginProject.SCHEMA_BUILDER_ID,
-			"org.eclipse.pde.ds.core.builder", JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
+	static final Set<String> PLUGIN_NATURES = Set.of(IBundleProjectDescription.PLUGIN_NATURE, JavaCore.NATURE_ID,
+			IMavenConstants.NATURE_ID);
+	static final Set<String> PLUGIN_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID,
+			PluginProject.SCHEMA_BUILDER_ID, JavaCore.BUILDER_ID, IMavenConstants.BUILDER_ID);
+	static final Set<String> PLUGIN_WITH_DS_BUILDERS = Set.of(PluginProject.MANIFEST_BUILDER_ID,
+			PluginProject.SCHEMA_BUILDER_ID, "org.eclipse.pde.ds.core.builder", JavaCore.BUILDER_ID,
+			IMavenConstants.BUILDER_ID);
 	static final Set<String> FEATURE_NATURES = Set.of(FeatureProject.NATURE, IMavenConstants.NATURE_ID);
 	static final Set<String> FEATURE_BUILDERS = Set.of(FeatureProject.BUILDER_ID, IMavenConstants.BUILDER_ID);
 
@@ -81,6 +87,30 @@ public class TychoConnectorTest {
 		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_BUILDERS);
 		assertPluginProjectExists(project, "pde.tycho.plugin");
 		assertClasspathContainer(project);
+	}
+
+	@Test
+	public void mavenCacheFlushOnManifestChange() throws Exception {
+		IProject project = importTychoProject("pde.plugin/pom.xml");
+		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_BUILDERS);
+		assertPluginProjectExists(project, "pde.plugin");
+		// assertNoMavenClasspathContainer(project);
+
+		// Build the project with the old version
+		project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+
+		// Change the project's version in the MANIFEST.MF and pom.xml
+		modifyContent(project.getFile("META-INF/MANIFEST.MF"), content -> {
+			return content.replace("Bundle-Version: 0.0.2.qualifier", "Bundle-Version: 0.0.3.qualifier");
+		});
+		modifyContent(project.getFile("pom.xml"), content -> {
+			return content.replace("<version>0.0.2-SNAPSHOT</version>", "<version>0.0.3-SNAPSHOT</version>");
+		});
+		waitForJobsToComplete(); // Await refresh job completion
+		project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+		// Ensure there are no validation errors due to stale caches in the
+		// tycho-packaging-plugin:validate-version/id mojo
+		assertNoErrorsAndWarnings(project, w -> false);
 	}
 
 	@Test
@@ -117,7 +147,7 @@ public class TychoConnectorTest {
 			project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		}
 		project.getWorkspace().removeResourceChangeListener(listener);
-		
+
 		assertErrorFreeProjectWithBuildersAndNatures(project, PLUGIN_NATURES, PLUGIN_WITH_DS_BUILDERS);
 		assertPluginProjectExists(project, "pde.tycho.plugin.with.ds");
 		IEclipsePreferences dsNode = new ProjectScope(project).getNode("org.eclipse.pde.ds.annotations");
@@ -180,6 +210,13 @@ public class TychoConnectorTest {
 		IPluginModelBase model = PluginRegistry.findModel(project);
 		assertNotNull(model, "No Plug-in exists with id: " + expectedBSN);
 		assertEquals(expectedBSN, model.getPluginBase().getId());
+	}
+
+	private static void modifyContent(IFile file, Function<String, String> modifier) throws CoreException {
+		String content = file.readString();
+		String newContent = modifier.apply(content);
+		Assertions.assertNotEquals(content, newContent, "Content not modified: " + file);
+		file.setContents(newContent.getBytes(StandardCharsets.UTF_8), true, false, monitor);
 	}
 
 	void assertClasspathContainer(IProject project) throws CoreException {
