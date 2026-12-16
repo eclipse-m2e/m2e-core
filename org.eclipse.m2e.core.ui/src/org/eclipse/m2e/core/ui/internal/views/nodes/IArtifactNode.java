@@ -22,8 +22,6 @@ import org.eclipse.aether.artifact.Artifact;
  * @author dyocum
  */
 public interface IArtifactNode {
-  String getDocumentKey();
-
   /**
    * @return
    */

@@ -37,4 +37,14 @@ public class LocalRepositoryNode extends RepositoryNode {
     }
     return sb.toString();
   }
+
+  @Override
+  public Object[] getChildren() {
+    return repository.getBasedir() == null ? new Object[0] : LocalFolderNode.children(repository.getBasedir(), null);
+  }
+
+  @Override
+  public boolean hasChildren() {
+    return repository.getBasedir() != null && repository.getBasedir().isDirectory();
+  }
 }
