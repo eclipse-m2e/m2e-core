@@ -54,6 +54,9 @@ import org.eclipse.jface.dialogs.IMessageProvider;
 import org.eclipse.jface.fieldassist.ControlDecoration;
 import org.eclipse.jface.fieldassist.FieldDecoration;
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
+import org.eclipse.jface.text.DocumentEvent;
+import org.eclipse.jface.text.IDocument;
+import org.eclipse.jface.text.IDocumentListener;
 import org.eclipse.jface.text.source.ISourceViewer;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.osgi.util.NLS;
@@ -74,8 +77,6 @@ import org.eclipse.ui.forms.IManagedForm;
 import org.eclipse.ui.forms.editor.FormPage;
 import org.eclipse.ui.forms.widgets.ScrolledForm;
 import org.eclipse.ui.texteditor.AbstractTextEditor;
-import org.eclipse.wst.sse.core.internal.provisional.IModelStateListener;
-import org.eclipse.wst.sse.core.internal.provisional.IStructuredModel;
 
 import org.apache.maven.project.MavenProject;
 
@@ -98,7 +99,6 @@ import org.eclipse.m2e.editor.internal.Messages;
  * @author Anton Kraev
  * @author Eugene Kuleshov
  */
-@SuppressWarnings("restriction")
 public abstract class MavenPomEditorPage extends FormPage {
   private static final String MODIFY_LISTENER = "MODIFY_LISTENER";
 
@@ -118,7 +118,13 @@ public abstract class MavenPomEditorPage extends FormPage {
 
   private Action selectParentAction;
 
-  private final IModelStateListener listener;
+  private final IDocumentListener listener;
+
+  // the document the listener is registered with
+  private IDocument listenedDocument;
+
+  // a reload of the page data is already scheduled
+  private volatile boolean reloadScheduled;
 
   private boolean alreadyShown = false;
 
@@ -126,36 +132,16 @@ public abstract class MavenPomEditorPage extends FormPage {
     super(pomEditor, id, title);
     this.pomEditor = pomEditor;
     this.inputHistory = new InputHistory(id);
-    listener = new IModelStateListener() {
+    listener = new IDocumentListener() {
       @Override
-      public void modelResourceMoved(IStructuredModel oldModel, IStructuredModel newModel) {
+      public void documentAboutToBeChanged(DocumentEvent event) {
       }
 
       @Override
-      public void modelResourceDeleted(IStructuredModel model) {
-      }
-
-      @Override
-      public void modelReinitialized(IStructuredModel structuredModel) {
-      }
-
-      @Override
-      public void modelDirtyStateChanged(IStructuredModel model, boolean isDirty) {
-      }
-
-      @Override
-      public void modelChanged(IStructuredModel model) {
+      public void documentChanged(DocumentEvent event) {
         if(!updatingModel2) {
-          loadData();
+          scheduleReload();
         }
-      }
-
-      @Override
-      public void modelAboutToBeReinitialized(IStructuredModel structuredModel) {
-      }
-
-      @Override
-      public void modelAboutToBeChanged(IStructuredModel model) {
       }
     };
 
@@ -241,9 +227,9 @@ public abstract class MavenPomEditorPage extends FormPage {
 
     doLoadData(active);
     if(active) {
-      getPomEditor().getModel().addModelStateListener(listener);
+      addDocumentListener();
     } else {
-      getPomEditor().getModel().removeModelStateListener(listener);
+      removeDocumentListener();
     }
     if(active && alreadyShown) {
       loadData();
@@ -478,12 +464,45 @@ public abstract class MavenPomEditorPage extends FormPage {
   @Override
   public void dispose() {
     inputHistory.save();
-    MavenPomEditor pe = getPomEditor();
-    if(pe != null && pe.getModel() != null) {
-      pe.getModel().removeModelStateListener(listener);
-    }
+    removeDocumentListener();
 
     super.dispose();
+  }
+
+  private void addDocumentListener() {
+    IDocument document = getPomEditor().getDocument();
+    if(document != listenedDocument) {
+      removeDocumentListener();
+      if(document != null) {
+        document.addDocumentListener(listener);
+        listenedDocument = document;
+      }
+    }
+  }
+
+  private void removeDocumentListener() {
+    if(listenedDocument != null) {
+      listenedDocument.removeDocumentListener(listener);
+      listenedDocument = null;
+    }
+  }
+
+  /**
+   * Reloads the page data once after a batch of document changes instead of after every single change. The reload
+   * runs in the UI thread, so it also handles changes made from other threads.
+   */
+  private void scheduleReload() {
+    Control control = getPartControl();
+    if(reloadScheduled || control == null || control.isDisposed()) {
+      return;
+    }
+    reloadScheduled = true;
+    control.getDisplay().asyncExec(() -> {
+      reloadScheduled = false;
+      if(!control.isDisposed() && isActive()) {
+        loadData();
+      }
+    });
   }
 
   public abstract void loadData();
