@@ -50,8 +50,6 @@ import org.eclipse.ui.part.DrillDownAdapter;
 import org.eclipse.ui.part.ViewPart;
 
 import org.eclipse.m2e.core.MavenPlugin;
-import org.eclipse.m2e.core.internal.index.IndexedArtifact;
-import org.eclipse.m2e.core.internal.index.IndexedArtifactFile;
 import org.eclipse.m2e.core.ui.internal.M2EUIPluginActivator;
 import org.eclipse.m2e.core.ui.internal.MavenImages;
 import org.eclipse.m2e.core.ui.internal.Messages;
@@ -258,10 +256,6 @@ public class MavenRepositoryView extends ViewPart {
         String url = null;
         if(element instanceof RepositoryNode repoNode) {
           url = repoNode.getRepositoryUrl();
-        } else if(element instanceof IndexedArtifact) {
-          //
-        } else if(element instanceof IndexedArtifactFile) {
-          //
         }
         if(url != null) {
           Clipboard clipboard = new Clipboard(Display.getCurrent());
