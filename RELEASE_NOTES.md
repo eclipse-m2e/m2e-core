@@ -8,6 +8,17 @@
 
 Updated the embedded Maven from version 3.9.16 to 3.10.3; [Maven 3.10.0 Release Notes](https://maven.apache.org/docs/3.10.3/release-notes.html).
 
+### Fix workspace build of pomless Maven project
+
+Previously m2e Maven projects where only build in the workspace, if they have the usual `pom.xml` in the project root.
+Projects that are _pomless_, like Eclipse Plug-in projects build with Tycho or in general projects that use Maven Polyglot were not built in the workspace build,
+even if the had the m2e nature and builder configured.
+This is now fixed and pomless/polyglot projects are executed by default.
+
+In case the execution of the Maven build for pomless/polyglot projects is not desired in the workspace,
+it's recommended to remove the m2e nature and builder from these projects
+or to disable the execution of undesired Maven plugin goals through corresponding lifecycle mappings.
+
 ## 2.12.1
 
 * 📅 Release Date: 02th December 2026
