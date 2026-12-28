@@ -126,6 +126,18 @@ public class ExtensionsTest extends AbstractMavenProjectTestCase {
 		assertNoErrors(project);
 	}
 
+	@Test
+	public void testPomlessWorkspaceBuild() throws Exception {
+		IProject project = importPomlessProject("pomless", "bundle/pom.xml");
+		waitForJobsToComplete(monitor);
+		assertEquals("my.bundle", project.getName());
+		assertNotNull(project.getNature("org.eclipse.m2e.core.maven2Nature"));
+		project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+		IFile file = project.getFile("some.txt");
+		assertTrue("Expected file not created", file.exists());
+		assertEquals("Hello from my.bundle:1.0.0-SNAPSHOT", file.readString());
+	}
+
 	private IProject importPomlessProject(String rootProject, String... poms) throws IOException, CoreException {
 		IProject[] projects = importProjects("resources/projects/" + rootProject + "/", poms,
 				new ResolverConfiguration(), false);

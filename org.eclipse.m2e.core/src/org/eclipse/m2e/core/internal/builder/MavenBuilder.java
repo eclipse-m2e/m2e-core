@@ -126,7 +126,7 @@ public class MavenBuilder extends IncrementalProjectBuilder implements DeltaProv
     }
 
     IMavenProjectFacade getProjectFacade(IProject project, IProgressMonitor monitor) throws CoreException {
-      IFile pomResource = project.getFile(IMavenConstants.POM_FILE_NAME);
+      IFile pomResource = projectManager.getPom(project);
 
       // facade refresh should be forced whenever pom.xml has changed
       // there is no delta info for full builds

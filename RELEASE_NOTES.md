@@ -10,6 +10,17 @@ M2E 2 is now compatible with Maven 3.10, but does not embedd it (yet).
 By default Maven 3.9.16 is still embedded, but if desired the Maven 3.10 runtime can be installed from the m2e 3 snapshot repository:
 https://download.eclipse.org/technology/m2e/snapshots/3.0.0/
 
+### Fix workspace build of pomless Maven project
+
+Previously m2e Maven projects where only build in the workspace, if they have the usual `pom.xml` in the project root.
+Projects that are _pomless_, like Eclipse Plug-in projects build with Tycho or in general projects that use Maven Polyglot were not built in the workspace build,
+even if the had the m2e nature and builder configured.
+This is now fixed and pomless/polyglot projects are executed by default.
+
+In case the execution of the Maven build for pomless/polyglot projects is not desired in the workspace,
+it's recommended to remove the m2e nature and builder from these projects
+or to disable the execution of undesired Maven plugin goals through corresponding lifecycle mappings.
+
 ## 2.12.1
 
 * 📅 Release Date: 02th December 2026
