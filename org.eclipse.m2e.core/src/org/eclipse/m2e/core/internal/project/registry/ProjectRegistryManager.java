@@ -51,7 +51,6 @@ import org.slf4j.LoggerFactory;
 import org.eclipse.core.filesystem.EFS;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
-import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ISaveContext;
 import org.eclipse.core.resources.ISaveParticipant;
 import org.eclipse.core.resources.IWorkspace;
@@ -96,6 +95,7 @@ import org.eclipse.m2e.core.embedder.IMavenExecutionContext;
 import org.eclipse.m2e.core.internal.ExtensionReader;
 import org.eclipse.m2e.core.internal.IMavenConstants;
 import org.eclipse.m2e.core.internal.IMavenToolbox;
+import org.eclipse.m2e.core.internal.M2EUtils;
 import org.eclipse.m2e.core.internal.Messages;
 import org.eclipse.m2e.core.internal.URLConnectionCaches;
 import org.eclipse.m2e.core.internal.embedder.MavenExecutionContext;
@@ -232,7 +232,7 @@ public class ProjectRegistryManager implements ISaveParticipant {
     return projectFacade;
   }
 
-  IFile getPom(IProject project) {
+  public IFile getPom(IProject project) {
     if(project == null || !project.isAccessible()) {
       // XXX sensible handling
       return null;
@@ -241,18 +241,8 @@ public class ProjectRegistryManager implements ISaveParticipant {
     if(location == null) {
       return project.getFile(IMavenConstants.POM_FILE_NAME);
     }
-    File baseDir = location.toFile();
-    Optional<File> pom = IMavenToolbox.of(containerManager.getComponentLookup(baseDir)).locatePom(baseDir);
-    return pom.map(pomFile -> {
-      IFile file = project.getFile(pomFile.getName());
-      try {
-        //the file might be created by the locate call so make sure we refresh it here...
-        file.refreshLocal(IResource.DEPTH_ZERO, null);
-      } catch(CoreException ex) {
-        //if this does not work, there might be an error, but this is not handled here...
-      }
-      return file;
-    }).orElse(null);
+    Optional<IFile> pom = M2EUtils.locatePomFile(project, containerManager);
+    return pom.orElse(null);
   }
 
   /**

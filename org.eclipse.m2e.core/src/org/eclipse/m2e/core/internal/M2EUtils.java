@@ -17,6 +17,7 @@ import java.io.File;
 import java.util.Collection;
 import java.util.ConcurrentModificationException;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.Stack;
@@ -24,6 +25,7 @@ import java.util.Stack;
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
+import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
@@ -33,6 +35,9 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.project.MavenProject;
 
+import org.eclipse.m2e.core.MavenPlugin;
+import org.eclipse.m2e.core.embedder.IComponentLookup;
+import org.eclipse.m2e.core.internal.embedder.PlexusContainerManager;
 import org.eclipse.m2e.core.project.configurator.MojoExecutionKey;
 
 
@@ -122,6 +127,32 @@ public class M2EUtils {
       path = path.removeFirstSegments(1);
     }
     return stack.empty() ? null : stack.pop();
+  }
+
+  public static Optional<IFile> locatePomFile(IProject project) throws CoreException {
+    PlexusContainerManager containerManager = MavenPlugin.getMaven().lookup(PlexusContainerManager.class);
+    return locatePomFile(project, containerManager);
+  }
+
+  public static Optional<IFile> locatePomFile(IProject project, PlexusContainerManager containerManager) {
+    IPath projectPath = project.getLocation();
+    File projectFile = projectPath.toFile();
+    IComponentLookup componentLookup = containerManager.getComponentLookup(projectFile);
+    return IMavenToolbox.of(componentLookup).locatePom(projectFile).map(pomFile -> {
+      IPath pomPath = IPath.fromFile(pomFile);
+      if(projectPath.isPrefixOf(pomPath)) {
+        IPath relativeTo = pomPath.makeRelativeTo(projectPath);
+        IFile file = project.getFile(relativeTo);
+        try {
+          //the file might be created by the locate call so make sure we refresh it here...
+          file.refreshLocal(IResource.DEPTH_ZERO, null);
+        } catch(CoreException ex) {
+          //if this does not work, there might be an error, but this is not handled here...
+        }
+        return file;
+      }
+      return null;
+    });
   }
 
   public static Collection<MavenProject> getDefiningProjects(MojoExecutionKey key, Collection<MavenProject> projects) {
