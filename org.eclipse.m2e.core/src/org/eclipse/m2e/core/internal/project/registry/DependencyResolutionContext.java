@@ -16,9 +16,9 @@ package org.eclipse.m2e.core.internal.project.registry;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.SequencedSet;
 import java.util.Set;
 
 import org.eclipse.core.resources.IFile;
@@ -32,7 +32,7 @@ import org.eclipse.core.runtime.Status;
 public class DependencyResolutionContext {
 
   /** Set of all pom files to resolve */
-  private final Set<IFile> pomFiles;
+  private final SequencedSet<IFile> pomFiles;
 
   private final Map<IFile, IStatus> statusMap = new HashMap<>();
 
@@ -50,19 +50,13 @@ public class DependencyResolutionContext {
   }
 
   public synchronized IFile pop() {
-    Iterator<IFile> i = pomFiles.iterator();
-    IFile pom = i.next();
-    i.remove();
-    return pom;
+    return pomFiles.removeFirst();
   }
 
   synchronized Set<IFile> getCurrent() {
     return new LinkedHashSet<>(pomFiles);
   }
 
-  /**
-   * @param file
-   */
   public void forcePomFile(IFile file) {
     pomFiles.add(file);
     statusMap.remove(file);

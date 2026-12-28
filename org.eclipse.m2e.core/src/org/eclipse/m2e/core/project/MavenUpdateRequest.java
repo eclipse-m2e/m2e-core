@@ -15,12 +15,16 @@ package org.eclipse.m2e.core.project;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILog;
 
 import org.eclipse.m2e.core.internal.IMavenConstants;
+import org.eclipse.m2e.core.internal.M2EUtils;
 
 
 /**
@@ -83,7 +87,16 @@ public class MavenUpdateRequest {
   }
 
   public void addPomFile(IProject project) {
-    pomFiles.add(project.getFile(IMavenConstants.POM_FILE_NAME));
+    IFile pomFile = project.getFile(IMavenConstants.POM_FILE_NAME);
+    if(project.isOpen() && !pomFile.exists()) {
+      try {
+        Optional<IFile> resolvedPom = M2EUtils.locatePomFile(project);
+        pomFile = resolvedPom.orElse(pomFile);
+      } catch(CoreException e) {
+        ILog.get().error("Failed to locate pom file", e);
+      }
+    }
+    pomFiles.add(pomFile);
   }
 
   public void removePomFile(IFile pomFile) {
