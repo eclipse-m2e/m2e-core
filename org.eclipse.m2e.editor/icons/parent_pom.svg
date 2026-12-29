@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+    <linearGradient id="page" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="14">
+      <stop offset="0" stop-color="#f9fafc"/>
+      <stop offset="1" stop-color="#dce7f7"/>
+    </linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="15">
+      <stop offset="0" stop-color="#bfb688"/>
+      <stop offset="0.45" stop-color="#aaaa97"/>
+      <stop offset="1" stop-color="#8391b0"/>
+    </linearGradient>
+    <linearGradient id="arrow" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="7" y2="8">
+      <stop offset="0" stop-color="#f8d060"/>
+      <stop offset="1" stop-color="#faf3c4"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="8">
+      <stop offset="0" stop-color="#a66b10"/>
+      <stop offset="1" stop-color="#bd8416"/>
+    </linearGradient>
+  </defs>
+  <path d="M3.5 1.5h7l3 3v10h-10z" fill="url(#page)" stroke="url(#line)"/>
+  <path d="M10 1.4v3.6h3.6z" fill="#dcc182"/>
+  <path transform="translate(4.6 7.3) scale(0.7956000000000001 0.78)" d="M0 7V0h2.1L4 4.6 5.9 0H8v7H6.5V2.2L4.7 7H3.3L1.5 2.2V7z" fill="#8392b0"/>
+  <path d="M5 .7l3.6 3.8H6.7v.8c0 1.2.6 1.8 1.8 2v1.2C5.3 8.7 3.4 7.3 3.4 5.1v-.6h-2z" fill="url(#arrow)" stroke="url(#edge)" stroke-linejoin="round"/>
+</svg>

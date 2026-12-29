@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+    <linearGradient id="ball" gradientUnits="userSpaceOnUse" x1="0" y1="0.5" x2="0" y2="4.5">
+      <stop offset="0" stop-color="#a4c589"/>
+      <stop offset="0.5" stop-color="#418a4d"/>
+      <stop offset="1" stop-color="#75ba7a"/>
+    </linearGradient>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="15">
+      <stop offset="0" stop-color="#4d5a5d"/>
+      <stop offset="0.4" stop-color="#6f7684"/>
+      <stop offset="1" stop-color="#5c7aaa"/>
+    </linearGradient>
+    <linearGradient id="box" gradientUnits="userSpaceOnUse" x1="0" y1="9" x2="0" y2="12">
+      <stop offset="0" stop-color="#c4a543"/>
+      <stop offset="1" stop-color="#ae8820"/>
+    </linearGradient>
+  </defs>
+  <path d="M5.5 6L8 9H6v1h4v1H6v3h4v1H5V9H3z" fill="url(#stem)"/>
+  <circle cx="5.5" cy="2.5" r="2" fill="url(#ball)" stroke="#268048"/>
+  <path d="M10.5 9.5h2v2h-2zM10.5 13.5h2v2h-2z" fill="#fefdef" stroke="url(#box)" stroke-linejoin="round"/>
+</svg>

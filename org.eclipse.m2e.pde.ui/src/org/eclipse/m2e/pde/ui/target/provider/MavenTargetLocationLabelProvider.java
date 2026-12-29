@@ -31,7 +31,7 @@ import org.eclipse.swt.graphics.Image;
 public class MavenTargetLocationLabelProvider implements ILabelProvider {
 
 	static final ImageDescriptor M2_IMAGE = ImageDescriptor
-			.createFromFile(MavenTargetLocationLabelProvider.class, "/icons/m2.gif");
+			.createFromFile(MavenTargetLocationLabelProvider.class, "/icons/m2.svg");
 
 	private final ResourceManager resourceManager = new LocalResourceManager(JFaceResources.getResources());
 

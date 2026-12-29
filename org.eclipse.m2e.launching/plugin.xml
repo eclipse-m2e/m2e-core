@@ -53,7 +53,7 @@
    <extension point="org.eclipse.debug.ui.launchShortcuts">
      <shortcut id="org.eclipse.m2e.core.pomFileActionWithDialog"
                class="org.eclipse.m2e.actions.ExecutePomAction:WITH_DIALOG"
-               icon="icons/m2.gif"
+               icon="icons/m2.svg"
                label="%m2.popup.pomFileWithDialog.label"
                modes="run,debug">
         <contextualLaunch>
@@ -78,7 +78,7 @@
      </shortcut>
      <shortcut id="org.eclipse.m2e.actions.LifeCycleClean"
                class="org.eclipse.m2e.actions.ExecutePomAction:clean"
-               icon="icons/m2.gif"
+               icon="icons/m2.svg"
                label="%m2.popup.lifecycle.clean"
                modes="run,debug">
         <contextualLaunch>
@@ -103,7 +103,7 @@
      </shortcut>
      <shortcut id="org.eclipse.m2e.actions.LifeCycleGenerateSources"
            class="org.eclipse.m2e.actions.ExecutePomAction:generate-sources"
-           icon="icons/m2.gif"
+           icon="icons/m2.svg"
            label="%m2.popup.lifecycle.generate-sources"
            modes="run,debug">
         <contextualLaunch>
@@ -128,7 +128,7 @@
      </shortcut>
      <shortcut id="org.eclipse.m2e.actions.LifeCycleInstall"
                class="org.eclipse.m2e.actions.ExecutePomAction:install"
-               icon="icons/m2.gif"
+               icon="icons/m2.svg"
                label="%m2.popup.lifecycle.install"
                modes="run,debug">
         <contextualLaunch>
@@ -153,7 +153,7 @@
      </shortcut>
      <shortcut id="org.eclipse.m2e.actions.LifeCycleTest"
                class="org.eclipse.m2e.actions.ExecutePomAction:test"
-               icon="icons/m2.gif"
+               icon="icons/m2.svg"
                label="%m2.popup.lifecycle.test"
                modes="run,debug">
         <contextualLaunch>
@@ -178,7 +178,7 @@
      </shortcut>
      <shortcut id="org.eclipse.m2e.actions.LifeCycleVerify"
                class="org.eclipse.m2e.actions.ExecutePomAction:verify"
-               icon="icons/m2.gif"
+               icon="icons/m2.svg"
                label="%m2.popup.lifecycle.verify"
                modes="run,debug">
         <contextualLaunch>
@@ -238,7 +238,7 @@
    <!-- Maven launcher configuration type image -->
    <extension point="org.eclipse.debug.ui.launchConfigurationTypeImages">
       <launchConfigurationTypeImage
-            icon="icons/m2.gif"
+            icon="icons/m2.svg"
             configTypeID="org.eclipse.m2e.Maven2LaunchConfigurationType"
             id="org.eclipse.m2e.launch.Maven2LaunchConfigurationTypeImage"/>
    </extension>

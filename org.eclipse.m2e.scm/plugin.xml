@@ -39,7 +39,7 @@
 	     <action id="org.eclipse.m2e.materializeAction"
 	             class="org.eclipse.m2e.scm.internal.actions.MaterializeAction"
 	             label="%m2.popup.MaterializeAction2"
-	             icon="icons/import_m2_project.gif"
+	             icon="icons/import_m2_project.svg"
 	             style="push"
 	             menubarPath="open"
 	             enablesFor="+"/>
@@ -60,7 +60,7 @@
               name="%wizard.checkout.name"
               class="org.eclipse.m2e.scm.internal.wizards.MavenCheckoutWizard"
               category="org.eclipse.m2e"
-              icon="icons/import_m2_project.gif" project="true">
+              icon="icons/import_m2_project.svg" project="true">
          <description>%wizard.checkout.description</description>
       </wizard>
    </extension>
@@ -70,7 +70,7 @@
              class="org.eclipse.m2e.scm.internal.wizards.MavenMaterializePomWizard"
              category="org.eclipse.m2e"
              name="%m2.wizard.materialize.name"
-             icon="icons/import_m2_project.gif">
+             icon="icons/import_m2_project.svg">
        <description>%m2.wizard.materialize.description</description>
      </wizard>
 
@@ -78,7 +78,7 @@
              class="org.eclipse.m2e.scm.internal.wizards.MavenCheckoutWizard"
              category="org.eclipse.m2e"
              name="%wizard.checkout.name"
-             icon="icons/import_m2_project.gif">
+             icon="icons/import_m2_project.svg">
        <description>%wizard.checkout.description</description>
      </wizard>
    </extension>

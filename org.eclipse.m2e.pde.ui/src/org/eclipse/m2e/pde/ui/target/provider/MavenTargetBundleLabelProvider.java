@@ -23,7 +23,7 @@ import org.eclipse.swt.graphics.Image;
 public class MavenTargetBundleLabelProvider extends LabelProvider {
 
 	private static final ImageDescriptor WRAPPED_JAR_IMAGE = ImageDescriptor
-			.createFromFile(MavenTargetBundleLabelProvider.class, "/icons/jar_obj.gif");
+			.createFromFile(MavenTargetBundleLabelProvider.class, "/icons/jar_obj.svg");
 
 	private final ResourceManager resourceManager = new LocalResourceManager(JFaceResources.getResources());
 

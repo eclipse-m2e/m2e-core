@@ -20,7 +20,7 @@
           default="true"
           extensions="pom"
           filenames="pom.xml"
-          icon="icons/editor-pom.gif"
+          icon="icons/editor-pom.svg"
           id="org.eclipse.m2e.editor.MavenPomEditor"
           name="%editor.name">
        <contentTypeBinding contentTypeId="org.eclipse.m2e.core.pomFile"/> 

@@ -8,7 +8,7 @@
             locationURI="popup:org.eclipse.ui.popup.any?after=additions">
          <command
                commandId="org.eclipse.m2e.sourcelookup.ui.openPom"
-               icon="icons/open_pom.gif"
+               icon="icons/open_pom.svg"
                style="push">
             <visibleWhen
                   checkEnabled="true">
@@ -16,7 +16,7 @@
          </command>
          <command
                commandId="org.eclipse.m2e.sourcelookup.ui.importBinaryProject"
-               icon="icons/binary_project.gif"
+               icon="icons/binary_project.svg"
                style="push">
             <visibleWhen
                   checkEnabled="true">

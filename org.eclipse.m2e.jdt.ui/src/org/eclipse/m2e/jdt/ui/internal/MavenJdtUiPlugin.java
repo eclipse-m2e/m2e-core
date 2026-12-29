@@ -31,6 +31,6 @@ public class MavenJdtUiPlugin extends AbstractUIPlugin {
   }
 
   protected void initializeImageRegistry(ImageRegistry reg) {
-    reg.put(M2E_ICON, ImageDescriptor.createFromURL(MavenJdtUiPlugin.class.getResource("/icons/m2.gif")));
+    reg.put(M2E_ICON, ImageDescriptor.createFromURL(MavenJdtUiPlugin.class.getResource("/icons/m2.svg")));
   }
 }

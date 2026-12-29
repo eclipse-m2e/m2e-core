@@ -295,7 +295,7 @@
         <action id="org.eclipse.m2e.ui.openJavaDocArtifact"
                 class="org.eclipse.m2e.jdt.ui.internal.actions.OpenJavaDocAction"
                 label="%action.javadoc.label"
-                enablesFor="1" icon="icons/javadoc.gif"/>
+                enablesFor="1" icon="icons/javadoc.svg"/>
       </objectContribution>
       <objectContribution id="org.eclipse.m2e.openJavaDocDependencyNodeAether"
           objectClass="org.eclipse.aether.graph.DependencyNode"
@@ -303,7 +303,7 @@
         <action id="org.eclipse.m2e.ui.openJavaDocDependencyNode"
                 class="org.eclipse.m2e.jdt.ui.internal.actions.OpenJavaDocAction"
                 label="%action.javadoc.label"
-                enablesFor="1" icon="icons/javadoc.gif"/>
+                enablesFor="1" icon="icons/javadoc.svg"/>
       </objectContribution>
    </extension>
    <extension
