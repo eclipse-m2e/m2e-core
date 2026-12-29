@@ -26,6 +26,7 @@ import org.eclipse.pde.core.plugin.IPluginBase;
 import org.eclipse.pde.core.target.ITargetDefinition;
 import org.eclipse.pde.core.target.ITargetLocation;
 import org.eclipse.pde.core.target.ITargetPlatformService;
+import org.eclipse.pde.internal.core.plugin.PluginBase;
 
 /**
  * Look up sources of plugins in maven
@@ -35,6 +36,10 @@ public class MavenPluginSourcePathLocator implements IPluginSourcePathLocator {
 
 	@Override
 	public IPath locateSource(IPluginBase plugin) {
+		// PDE asks for source bundles too, whose Maven metadata is that of the binary artifact
+		if (isSourceBundle(plugin)) {
+			return null;
+		}
 		String installLocation = plugin.getModel().getInstallLocation();
 		if (installLocation != null) {
 			File file = new File(installLocation);
@@ -59,6 +64,11 @@ public class MavenPluginSourcePathLocator implements IPluginSourcePathLocator {
 			}
 		}
 		return null;
+	}
+
+	@SuppressWarnings("restriction")
+	private static boolean isSourceBundle(IPluginBase plugin) {
+		return plugin instanceof PluginBase base && base.getBundleSourceEntry() != null;
 	}
 
 	private ArtifactKey aquireFromTargetState(File file) {
