@@ -162,20 +162,34 @@ public class PlexusContainerManager {
       return aquire();
     }
     File canonicalDirectory = directory.getCanonicalFile();
+
+    IMavenPlexusContainer plexusContainer;
     synchronized(containerMap) {
       cleanup();
-      IMavenPlexusContainer plexusContainer = containerMap.get(canonicalDirectory);
-      if(plexusContainer == null) {
-        try {
-          plexusContainer = newPlexusContainer(canonicalDirectory, loggerManager, mavenConfiguration);
-          containerMap.put(canonicalDirectory, plexusContainer);
-        } catch(ExtensionResolutionException e) {
-          //TODO how can we create an error marker on the extension file?
-          ExtensionResolutionExceptionFacade.throwForFile(e, new File(directory, IMavenPlexusContainer.EXTENSIONS_FILENAME));
-        }
+      plexusContainer = containerMap.get(canonicalDirectory);
+      if(plexusContainer != null) {
+        return plexusContainer;
       }
-      return plexusContainer;
     }
+    // To avoid possible deadlocks with calls to MavenImpl.MavenSettings#getSettings and the no-args aquire() method,
+    // newPlexusContainer is called without the lock
+    // https://github.com/eclipse-m2e/m2e-core/issues/2319
+    // https://github.com/eclipse-m2e/m2e-core/pull/2367
+    try {
+      plexusContainer = newPlexusContainer(canonicalDirectory, loggerManager, mavenConfiguration);
+    } catch(ExtensionResolutionException e) {
+      //TODO how can we create an error marker on the extension file?
+      ExtensionResolutionExceptionFacade
+          .throwForFile(e, new File(directory, IMavenPlexusContainer.EXTENSIONS_FILENAME));
+    }
+    synchronized(containerMap) {
+      IMavenPlexusContainer insertedByOtherThread = containerMap.putIfAbsent(canonicalDirectory, plexusContainer);
+      if(insertedByOtherThread != null) {
+        // Another thread won so use that result
+        return insertedByOtherThread;
+      }
+    }
+    return plexusContainer;
   }
 
   public IComponentLookup getComponentLookup() {
