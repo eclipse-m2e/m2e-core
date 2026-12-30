@@ -79,8 +79,10 @@ public class PlexusContainerManager {
 
   private static final String PLEXUS_CORE_REALM = "plexus.core";
 
+  // guarded by synchronized(this)
   private IMavenPlexusContainer nonRootedContainer;
 
+  // guarded by synchronized(containerMap)
   private final Map<File, IMavenPlexusContainer> containerMap = new HashMap<>();
 
   @Reference
@@ -97,6 +99,8 @@ public class PlexusContainerManager {
     synchronized(containerMap) {
       containerMap.values().forEach(PlexusContainerManager::disposeContainer);
       containerMap.clear();
+    }
+    synchronized(this) {
       if(nonRootedContainer != null) {
         disposeContainer(nonRootedContainer);
         nonRootedContainer = null;
@@ -132,14 +136,11 @@ public class PlexusContainerManager {
     plexusContainer.dispose();
   }
 
-  public IMavenPlexusContainer aquire() throws Exception {
-    synchronized(containerMap) {
-      cleanup();
-      if(nonRootedContainer == null) {
-        nonRootedContainer = newPlexusContainer(null, loggerManager, mavenConfiguration);
-      }
-      return nonRootedContainer;
+  public synchronized IMavenPlexusContainer aquire() throws Exception {
+    if(nonRootedContainer == null) {
+      nonRootedContainer = newPlexusContainer(null, loggerManager, mavenConfiguration);
     }
+    return nonRootedContainer;
   }
 
   public IMavenPlexusContainer aquire(IResource basedir) throws Exception {
