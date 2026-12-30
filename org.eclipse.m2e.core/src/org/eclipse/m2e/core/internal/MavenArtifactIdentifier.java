@@ -26,7 +26,6 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -60,6 +59,7 @@ import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.ArtifactKey;
 import org.eclipse.m2e.core.embedder.IMaven;
+import org.eclipse.m2e.core.internal.embedder.MavenImpl;
 import org.eclipse.m2e.core.internal.preferences.MavenPreferenceConstants;
 
 
@@ -184,17 +184,19 @@ public class MavenArtifactIdentifier {
     String artifactId = artifact.artifactId();
     String version = artifact.version();
     try {
-      List<ArtifactRepository> repositories = new ArrayList<>();
       IMaven maven = MavenPlugin.getMaven();
-      repositories.addAll(maven.getArtifactRepositories());
-      repositories.addAll(maven.getPluginArtifactRepositories());
-
+      // A miss is only remembered for the repositories searched, so check and resolve have to use the same ones
+      List<ArtifactRepository> repositories = maven.getArtifactRepositories();
       if(!maven.isUnavailable(groupId, artifactId, version, "jar", "sources", repositories)) {
-        Artifact resolve = maven.resolve(groupId, artifactId, version, "jar", "sources", null, monitor);
+        Artifact resolve = maven.resolve(groupId, artifactId, version, "jar", "sources", repositories, monitor);
         return resolve.getFile().toPath().toAbsolutePath();
       }
     } catch(CoreException e) {
-      LOG.error("Failed to obtain source for artifact " + artifact, e);
+      if(e.getStatus().getCode() == MavenImpl.STATUS_ARTIFACT_NOT_FOUND) {
+        LOG.info("No sources found for artifact " + artifact);
+      } else {
+        LOG.error("Failed to obtain source for artifact " + artifact, e);
+      }
     }
     return null;
   }

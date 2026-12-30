@@ -139,6 +139,12 @@ import org.eclipse.m2e.core.internal.preferences.MavenPreferenceConstants;
 @Component(service = {IMaven.class, IMavenConfigurationChangeListener.class})
 public class MavenImpl implements IMaven, IMavenConfigurationChangeListener {
 
+  /**
+   * Status code of a failed artifact resolution if the artifact was not found, also because m2e is offline, and no other
+   * problem occurred.
+   */
+  public static final int STATUS_ARTIFACT_NOT_FOUND = -2;
+
   private static final Logger log = LoggerFactory.getLogger(MavenImpl.class);
 
   @Reference
@@ -471,11 +477,13 @@ public class MavenImpl implements IMaven, IMavenConfigurationChangeListener {
             members.add(Status.error(e.getMessage(), e));
           }
         }
+        int code = -1;
         if(members.isEmpty()) {
+          code = STATUS_ARTIFACT_NOT_FOUND;
           members.add(Status.error(NLS.bind(Messages.MavenImpl_error_missing, artifact), null));
         }
         IStatus[] newMembers = members.toArray(IStatus[]::new);
-        throw new CoreException(new MultiStatus(IMavenConstants.PLUGIN_ID, -1, newMembers,
+        throw new CoreException(new MultiStatus(IMavenConstants.PLUGIN_ID, code, newMembers,
             NLS.bind(Messages.MavenImpl_error_resolve, artifact), null));
       }
       return artifact;
