@@ -59,8 +59,10 @@ import org.apache.maven.execution.MavenExecutionRequestPopulator;
 import org.apache.maven.extension.internal.CoreExports;
 import org.apache.maven.extension.internal.CoreExtensionEntry;
 
+import org.eclipse.m2e.core.MavenPlugin;
 import org.eclipse.m2e.core.embedder.IComponentLookup;
 import org.eclipse.m2e.core.embedder.IMavenConfiguration;
+import org.eclipse.m2e.core.embedder.MavenSettingsLocations;
 import org.eclipse.m2e.core.internal.Messages;
 import org.eclipse.m2e.internal.maven.compat.ExtensionResolutionExceptionFacade;
 import org.eclipse.m2e.internal.maven.compat.PlexusContainerFacade;
@@ -162,6 +164,17 @@ public class PlexusContainerManager {
       return aquire();
     }
     File canonicalDirectory = directory.getCanonicalFile();
+
+    // Ensure settings are reloaded if needed to prevent reloading settings while containerMap is acquired.
+    // This should ensure that newPlexusContainer() does not reload the settings in the synchronized block causing deadlocks in some cases.
+    // This is only necessary if canonicalDirectory has an extensions.xml.
+    // https://github.com/eclipse-m2e/m2e-core/issues/2319
+    // https://github.com/eclipse-m2e/m2e-core/pull/2366
+    MavenSettingsLocations settingsLocations = MavenProperties.getMavenArgs(canonicalDirectory)
+        .map(mavenCfg -> mavenCfg.getSettingsLocations(mavenConfiguration))
+        .orElseGet(IMavenConfiguration.getWorkspaceConfiguration()::getSettingsLocations);
+    MavenPlugin.getMaven().getSettings(settingsLocations);
+
     synchronized(containerMap) {
       cleanup();
       IMavenPlexusContainer plexusContainer = containerMap.get(canonicalDirectory);
