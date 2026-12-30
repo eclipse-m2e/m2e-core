@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+    <linearGradient id="l1" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#7eb89d"/>
+      <stop offset="1" stop-color="#679a89"/>
+    </linearGradient>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#e6e9a0"/>
+      <stop offset="1" stop-color="#b5cc95"/>
+    </linearGradient>
+    <linearGradient id="l2" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#bb9826"/>
+      <stop offset="1" stop-color="#a9811c"/>
+    </linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#fef5da"/>
+      <stop offset="1" stop-color="#fcde8e"/>
+    </linearGradient>
+    <linearGradient id="l3" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#7593c1"/>
+      <stop offset="1" stop-color="#5d7bae"/>
+    </linearGradient>
+    <linearGradient id="f3" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="12">
+      <stop offset="0" stop-color="#e3ebf2"/>
+      <stop offset="1" stop-color="#b7d1db"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="3.5" width="3" height="8" rx="0.8" fill="url(#f1)" stroke="url(#l1)"/>
+  <rect x="6.5" y="3.5" width="3" height="8" rx="0.8" fill="url(#f2)" stroke="url(#l2)"/>
+  <rect x="11.5" y="3.5" width="3" height="8" rx="0.8" fill="url(#f3)" stroke="url(#l3)"/>
+</svg>

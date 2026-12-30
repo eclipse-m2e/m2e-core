@@ -260,7 +260,7 @@ public class MavenTargetLocationWizard extends Wizard implements ITargetLocation
 
 		};
 		page.setImageDescriptor(ImageDescriptor
-				.createFromURL(MavenTargetLocationWizard.class.getResource("/icons/new_m2_project_wizard.gif"))); //$NON-NLS-1$
+				.createFromURL(MavenTargetLocationWizard.class.getResource("/icons/new_m2_project_wizard.svg"))); //$NON-NLS-1$
 		page.setTitle(page.getName());
 		page.setDescription(Messages.MavenTargetLocationWizard_23);
 		addPage(page);

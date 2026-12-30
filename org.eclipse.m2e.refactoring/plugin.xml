@@ -16,7 +16,7 @@
             locationURI="popup:org.eclipse.jdt.ui.refactoring.menu?after=additions">
         <command
             commandId="org.eclipse.m2e.editor.RenameArtifactAction"
-            icon="icons/m2.gif"
+            icon="icons/m2.svg"
             label="%action.rename.label"
             id="org.eclipse.m2e.editor.RenameArtifactAction">
             <visibleWhen
@@ -57,7 +57,7 @@
         <action id="org.eclipse.m2e.projectMenu.action"
               class="org.eclipse.m2e.refactoring.exclude.DependencyExcludeAction"
               enablesFor="+"
-              icon="icons/exclude.gif"
+              icon="icons/exclude.svg"
               label="%action.exclude.label"
               menubarPath="additions"/>
      </objectContribution>
@@ -69,7 +69,7 @@
         <action id="org.eclipse.m2e.projectMenu.action"
             class="org.eclipse.m2e.refactoring.exclude.DependencyExcludeAction"
             enablesFor="+"
-            icon="icons/exclude.gif"
+            icon="icons/exclude.svg"
             label="%action.exclude.label"
             menubarPath="additions"/>
      </objectContribution>
@@ -81,7 +81,7 @@
         <action id="org.eclipse.m2e.projectMenu.depSetAction"
             class="org.eclipse.m2e.refactoring.dependencyset.DependencySetAction"
             enablesFor="+"
-            icon="icons/exclude.gif"
+            icon="icons/exclude.svg"
             label="Lock Transitive Dependency Version..."
             menubarPath="additions"/>
          <enablement>
@@ -97,7 +97,7 @@
          <action id="org.eclipse.m2e.refactoring.DependencyExclude"
                  class="org.eclipse.m2e.refactoring.exclude.DependencyExcludeAction"
                  label="%action.exclude.label"
-                 icon="icons/exclude.gif"
+                 icon="icons/exclude.svg"
                  style="push"
                  menubarPath="org.eclipse.m2e.classpathMenu/open"
                  enablesFor="+"/>
@@ -111,7 +111,7 @@
          <action id="org.eclipse.m2e.refactoring.DependencyExclude"
                  class="org.eclipse.m2e.refactoring.exclude.DependencyExcludeAction"
                  label="%action.exclude.label"
-                 icon="icons/exclude.gif"
+                 icon="icons/exclude.svg"
                  style="push"
                  menubarPath="org.eclipse.m2e.classpathMenuWrapper/open"
                  enablesFor="+"/>

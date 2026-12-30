@@ -6,7 +6,7 @@
           point="org.eclipse.pde.ui.targetLocationProvisioners">
        <locationProvider
              class="org.eclipse.m2e.pde.ui.target.editor.MavenTargetLocationWizard"
-             icon="icons/m2.gif"
+             icon="icons/m2.svg"
              id="org.eclipse.m2e.pde.ui.editor.MavenTargetLocationWizard"
              name="Maven">
              <description>

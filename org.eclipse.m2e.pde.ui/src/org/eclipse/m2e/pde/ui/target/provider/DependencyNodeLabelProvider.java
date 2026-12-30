@@ -30,17 +30,17 @@ public class DependencyNodeLabelProvider implements ILabelProvider {
 
 	private ResourceManager resourceManager = new LocalResourceManager(JFaceResources.getResources());
 	private ImageDescriptor jarDescriptor = ImageDescriptor.createFromURLSupplier(true,
-			() -> DependencyNodeLabelProvider.class.getResource("/icons/jar_obj.gif"));
+			() -> DependencyNodeLabelProvider.class.getResource("/icons/jar_obj.svg"));
 	private ImageDescriptor inheritedDescriptor = ImageDescriptor.createFromURLSupplier(true,
-			() -> DependencyNodeLabelProvider.class.getResource("/icons/show_inherited_dependencies.gif"));
+			() -> DependencyNodeLabelProvider.class.getResource("/icons/show_inherited_dependencies.svg"));
 	private ImageDescriptor inheritedJarDescriptor = ImageDescriptor.createFromURLSupplier(true,
 			() -> DependencyNodeLabelProvider.class.getResource("/icons/jar_dep.png"));
 	private ImageDescriptor inheritedJarDefaultDescriptor = ImageDescriptor.createFromURLSupplier(true,
 			() -> DependencyNodeLabelProvider.class.getResource("/icons/jar_dep_default.png"));
 	private ImageDescriptor errorDescriptor = ImageDescriptor.createFromURLSupplier(true,
-			() -> DependencyNodeLabelProvider.class.getResource("/icons/error_st_obj.gif"));
+			() -> DependencyNodeLabelProvider.class.getResource("/icons/error_st_obj.svg"));
 	private ImageDescriptor disabledDescriptor = ImageDescriptor.createFromURLSupplier(true,
-			() -> DependencyNodeLabelProvider.class.getResource("/icons/clear.gif"));
+			() -> DependencyNodeLabelProvider.class.getResource("/icons/clear.svg"));
 
 	@Override
 	public String getText(Object element) {

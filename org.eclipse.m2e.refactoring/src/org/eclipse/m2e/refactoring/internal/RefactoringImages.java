@@ -26,13 +26,9 @@ import org.eclipse.jface.resource.ResourceLocator;
 public class RefactoringImages {
   private static final ILog log = Platform.getLog(RefactoringImages.class);
 
-  // images
-
-  // public static final Image IMG_CLEAR = createImage("clear.gif");
-
   // image descriptors
 
-  public static final ImageDescriptor EXCLUDE = create("exclude.gif"); //$NON-NLS-1$
+  public static final ImageDescriptor EXCLUDE = create("exclude.svg"); //$NON-NLS-1$
 
   private static ImageDescriptor create(String key) {
     try {
