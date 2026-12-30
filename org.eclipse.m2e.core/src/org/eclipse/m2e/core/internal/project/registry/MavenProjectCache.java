@@ -38,6 +38,7 @@ import org.apache.maven.plugin.PluginRealmCache;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectRealmCache;
 import org.apache.maven.project.artifact.MavenMetadataCache;
+import org.apache.maven.project.artifact.ProjectArtifactsCache;
 
 import org.eclipse.m2e.core.embedder.ArtifactKey;
 import org.eclipse.m2e.core.embedder.IComponentLookup;
@@ -132,7 +133,16 @@ public class MavenProjectCache {
     affected.addAll(flushMavenCache(componentLookup, PluginRealmCache.class, pom, key, force));
     affected.addAll(flushMavenCache(componentLookup, MavenMetadataCache.class, pom, key, force));
     affected.addAll(flushMavenCache(componentLookup, PluginArtifactsCache.class, pom, key, force));
+    affected.addAll(flushMavenCache(componentLookup, ProjectArtifactsCache.class, pom, key, force));
     return affected;
+  }
+
+  /**
+   * Flushes Maven's cache of the project's resolved dependencies. Its key does not include the workspace, so whenever
+   * the workspace projects a project can resolve against change, its entries are stale, failures included.
+   */
+  void flushProjectArtifactsCache(File pom, ArtifactKey key) {
+    flushMavenCache(containerManager.getComponentLookup(pom), ProjectArtifactsCache.class, pom, key, false);
   }
 
   private Set<File> flushMavenCache(IComponentLookup componentLookup, Class<?> clazz, File pom, ArtifactKey key,
